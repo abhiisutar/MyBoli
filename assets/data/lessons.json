@@ -1,0 +1,633 @@
+{
+  "sections": {
+    "basics": {
+      "title": "Basics",
+      "order": 1,
+      "units": {
+        "unit1": {
+          "title": "Unit 1",
+          "order": 1,
+          "lessons": {
+            "lesson1": {
+              "title": "Greetings",
+              "xp": 5,
+              "order": 1,
+              "levels": {
+                "level1": {
+                  "title": "Basic Words",
+                  "order": 1,
+                  "xp": 20,
+                  "exercises": {
+                    "ex1": {"order": 1, "type": "learn", "wordId": "cat"},
+                    "ex2": {"order": 2, "type": "learn", "wordId": "dog"},
+                    "ex3": {"order": 3, "type": "learn", "wordId": "cat"},
+                    "ex4": {"order": 4, "type": "quiz", "wordId": "cat", "options": ["cat", "dog", "boy"]},
+                    "ex5": {"order": 5, "type": "learn", "wordId": "girl"},
+                    "ex6": {"order": 6, "type": "learn", "wordId": "boy"},
+                    "ex7": {"order": 7, "type": "quiz", "wordId": "boy", "options": ["cat", "dog", "boy"]},
+                    "ex8": {"order": 8, "type": "learn", "wordId": "dog"},
+                    "ex9": {"order": 9, "type": "quiz", "wordId": "dog", "options": ["cat", "dog", "boy"]},
+                    "ex10": {"order": 10, "type": "learn", "wordId": "girl"},
+                    "ex11": {"order": 11, "type": "quiz", "wordId": "girl", "options": ["cat", "dog", "boy"]},
+                    "ex12": {"order": 12, "type": "learn", "wordId": "boy"},
+                    "ex13": {"order": 13, "type": "quiz", "wordId": "boy", "options": ["cat", "dog", "boy"]},
+                    "ex14": {"order": 14, "type": "quiz", "wordId": "cat", "options": ["cat", "dog", "boy"]},
+                    "ex15": {"order": 15, "type": "quiz", "wordId": "boy", "options": ["girl", "boy", "dog"]}
+                  }
+                },
+                "level2": {
+                  "title": "Simple Sentences",
+                  "order": 2,
+                  "xp": 30,
+                  "exercises": {
+                    "ex1": {"order": 1, "type": "learn", "wordId": "hello"},
+                    "ex14": {"order": 2, "type": "learn", "wordId": "i"},
+                    "ex2": {"order": 3, "type": "learn", "wordId": "am"},
+                    "ex4": {"order": 4, "type": "learn", "wordId": "boy"},
+                    "ex5": {"order": 5, "type": "quiz", "sentenceId": "i_am_boy", "options": ["i_am_cat", "i_am_boy", "i_am_dog"]},
+                    "ex6": {"order": 6, "type": "learn", "wordId": "girl"},
+                    "ex7": {"order": 7, "type": "quiz", "sentenceId": "i_am_girl", "options": ["i_am_boy", "i_am_girl", "i_am_cat"]},
+                    "ex8": {"order": 8, "type": "quiz", "sentenceId": "i_am_cat", "options": ["i_am_dog", "i_am_cat", "i_am_boy"]},
+                    "ex9": {"order": 9, "type": "learn", "wordId": "dog"},
+                    "ex10": {"order": 10, "type": "quiz", "sentenceId": "i_am_dog", "options": ["i_am_cat", "i_am_dog", "i_am_girl"]},
+                    "ex3": {"order": 11, "type": "learn", "wordId": "cat"},
+                    "ex11": {"order": 12, "type": "learn", "wordId": "and"},
+                    "ex12": {"order": 13, "type": "quiz", "sentenceId": "dog_and_cat", "options": ["dog_and_cat", "boy_and_girl", "dog_and_boy"]},
+                    "ex13": {"order": 14, "type": "quiz", "sentenceId": "boy_and_girl", "options": ["dog_and_cat", "boy_and_girl", "girl_and_cat"]}
+                  }
+                },
+                "level3": {
+                  "title": "Review & Mastery",
+                  "order": 3,
+                  "xp": 50,
+                  "exercises": {
+                    "ex1": {
+                      "order": 1,
+                      "type": "word_match",
+                      "question": "Select the correct translation",
+                      "wordId": "cat",
+                      "correctAnswer": "cat",
+                      "options": ["cat", "dog", "boy", "girl"]
+                    },
+                    "ex2": {
+                      "order": 2,
+                      "type": "image_select",
+                      "question": "Select the correct image",
+                      "wordId": "dog",
+                      "correctAnswer": "dog",
+                      "options": ["dog", "cat", "boy", "girl"]
+                    },
+                    "ex3": {
+                      "order": 3,
+                      "type": "multiple_choice",
+                      "question": "What does this word mean?",
+                      "wordId": "boy",
+                      "correctAnswer": "boy",
+                      "options": ["girl", "cat", "boy", "dog"]
+                    },
+                    "ex4": {
+                      "order": 4,
+                      "type": "listening",
+                      "question": "What do you hear?",
+                      "wordId": "girl",
+                      "correctAnswer": "girl",
+                      "options": ["boy", "cat", "dog", "girl"]
+                    },
+                    "ex5": {
+                      "order": 5,
+                      "type": "word_match",
+                      "question": "Select the correct translation",
+                      "wordId": "hello",
+                      "correctAnswer": "hello",
+                      "options": ["hello", "i", "am", "and"]
+                    },
+                    "ex6": {
+                      "order": 6,
+                      "type": "multiple_choice",
+                      "question": "What does this word mean?",
+                      "wordId": "i",
+                      "correctAnswer": "i",
+                      "options": ["am", "i"]
+                    },
+                    "ex7": {
+                      "order": 7,
+                      "type": "word_match",
+                      "question": "Select the correct translation",
+                      "wordId": "am",
+                      "correctAnswer": "am",
+                      "options": ["am", "i"]
+                    },
+                    "ex8": {
+                      "order": 8,
+                      "type": "word_match",
+                      "question": "Select the correct translation",
+                      "wordId": "and",
+                      "correctAnswer": "and",
+                      "options": ["and", "i", "am", "cat"]
+                    },
+                    "ex9": {
+                      "order": 9,
+                      "type": "multiple_choice",
+                      "question": "What does this word mean?",
+                      "wordId": "cat",
+                      "correctAnswer": "cat",
+                      "options": ["dog", "cat", "boy", "girl"]
+                    },
+                    "ex10": {
+                      "order": 10,
+                      "type": "image_select",
+                      "question": "Select the correct image",
+                      "wordId": "girl",
+                      "correctAnswer": "girl",
+                      "options": ["girl", "cat", "boy", "dog"]
+                    },
+                    "ex11": {
+                      "order": 11,
+                      "type": "listening",
+                      "question": "What do you hear?",
+                      "wordId": "and",
+                      "correctAnswer": "and",
+                      "options": ["i", "am", "and", "hello"]
+                    },
+                    "ex12": {
+                      "order": 12,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "i_am_boy",
+                      "correctAnswer": "i_am_boy",
+                      "options": ["i_am_boy", "i_am_girl", "i_am_cat", "i_am_dog"]
+                    },
+                    "ex13": {
+                      "order": 13,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "dog_and_cat",
+                      "correctAnswer": "dog_and_cat",
+                      "options": ["dog_and_cat", "boy_and_girl", "i_am_dog", "i_am_cat"]
+                    },
+                    "ex14": {
+                      "order": 14,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "boy_and_girl",
+                      "correctAnswer": "boy_and_girl",
+                      "options": ["dog_and_cat", "boy_and_girl", "i_am_dog", "i_am_cat"]
+                    }
+                  }
+                },
+                "level4": {
+                  "title": "Family & Pronouns",
+                  "order": 4,
+                  "xp": 60,
+                  "exercises": {
+                    "ex1": {
+                      "order": 1,
+                      "type": "quiz",
+                      "wordId": "hello",
+                      "options": ["hello", "mother", "father", "you"]
+                    },
+                    "ex2": {
+                      "order": 2,
+                      "type": "learn",
+                      "wordId": "mother"
+                    },
+                    "ex3": {
+                      "order": 3,
+                      "type": "learn_sentence",
+                      "sentenceId": "hello_mother"
+                    },
+                    "ex4": {
+                      "order": 4,
+                      "type": "quiz",
+                      "sentenceId": "hello_mother",
+                      "options": ["hello_mother", "hello_father", "hello_you", "i_am_mother"]
+                    },
+                    "ex5": {
+                      "order": 5,
+                      "type": "learn",
+                      "wordId": "father"
+                    },
+                    "ex6": {
+                      "order": 6,
+                      "type": "learn_sentence",
+                      "sentenceId": "hello_father"
+                    },
+                    "ex7": {
+                      "order": 7,
+                      "type": "quiz",
+                      "sentenceId": "hello_father",
+                      "options": ["hello_mother", "hello_father", "hello_you", "i_am_father"]
+                    },
+                    "ex8": {
+                      "order": 8,
+                      "type": "learn",
+                      "wordId": "and"
+                    },
+                    "ex9": {
+                      "order": 9,
+                      "type": "quiz",
+                      "sentenceId": "mother_and_father",
+                      "options": ["mother_and_father", "father_and_mother", "mother_and_son", "father_and_daughter"]
+                    },
+                    "ex10": {
+                      "order": 10,
+                      "type": "learn",
+                      "wordId": "you"
+                    },
+                    "ex11": {
+                      "order": 11,
+                      "type": "learn",
+                      "wordId": "are"
+                    },
+                    "ex12": {
+                      "order": 12,
+                      "type": "learn_sentence",
+                      "sentenceId": "you_are_mother"
+                    },
+                    "ex13": {
+                      "order": 13,
+                      "type": "quiz",
+                      "sentenceId": "you_are_mother",
+                      "options": ["you_are_mother", "you_are_father", "i_am_mother", "i_am_father"]
+                    },
+                    "ex14": {
+                      "order": 14,
+                      "type": "quiz",
+                      "sentenceId": "you_are_father",
+                      "options": ["you_are_mother", "you_are_father", "i_am_mother", "i_am_father"]
+                    },
+                    "ex15": {
+                      "order": 15,
+                      "type": "quiz",
+                      "sentenceId": "hello_you_are_father",
+                      "options": ["hello_you_are_father", "hello_you_are_mother", "hello_i_am_father", "hello_you_are_boy"]
+                    }
+                  }
+                },
+                "level5": {
+                  "title": "More sentences",
+                  "order": 5,
+                  "xp": 60,
+                  "exercises": {
+                    "ex1": {
+                      "order": 1,
+                      "type": "learn",
+                      "wordId": "or"
+                    },
+                    "ex2": {
+                      "order": 2,
+                      "type": "quiz",
+                      "wordId": "and",
+                      "options": ["and", "or", "but", "so"]
+                    },
+                    "ex3": {
+                      "order": 3,
+                      "type": "quiz",
+                      "wordId": "or",
+                      "options": ["and", "or", "but", "so"]
+                    },
+                    "ex4": {
+                      "order": 4,
+                      "type": "quiz",
+                      "sentenceId": "boy_or_girl",
+                      "options": ["boy_and_girl", "boy_or_girl", "girl_or_boy", "i_am_boy"]
+                    },
+                    "ex5": {
+                      "order": 5,
+                      "type": "quiz",
+                      "sentenceId": "mother_or_father",
+                      "options": ["mother_and_father", "mother_or_father", "father_or_mother", "i_am_mother"]
+                    },
+                    "ex6": {
+                      "order": 6,
+                      "type": "learn",
+                      "wordId": "i"
+                    },
+                    "ex7": {
+                      "order": 7,
+                      "type": "quiz",
+                      "sentenceId": "i_am_girl",
+                      "options": ["i_am_boy", "i_am_girl", "i_am_cat", "i_am_dog"]
+                    },
+                    "ex8": {
+                      "order": 8,
+                      "type": "learn",
+                      "wordId": "you"
+                    },
+                    "ex9": {
+                      "order": 9,
+                      "type": "quiz",
+                      "sentenceId": "you_are_boy",
+                      "options": ["you_are_boy", "you_are_girl", "i_am_boy", "i_am_girl"]
+                    },
+                    "ex10": {
+                      "order": 10,
+                      "type": "quiz",
+                      "sentenceId": "hello_i_am_boy",
+                      "options": ["hello_i_am_boy", "hello_i_am_girl", "hello_you_are_boy", "i_am_boy"]
+                    },
+                    "ex11": {
+                      "order": 11,
+                      "type": "quiz",
+                      "sentenceId": "hello_you_are_girl",
+                      "options": ["hello_you_are_girl", "hello_you_are_boy", "hello_i_am_girl", "you_are_girl"]
+                    },
+                    "ex12": {
+                      "order": 12,
+                      "type": "quiz",
+                      "sentenceId": "father_and_mother",
+                      "options": ["father_and_mother", "mother_and_father", "father_or_mother", "mother_or_father"]
+                    },
+                    "ex13": {
+                      "order": 13,
+                      "type": "quiz",
+                      "sentenceId": "father_or_mother",
+                      "options": ["father_and_mother", "mother_and_father", "father_or_mother", "mother_or_father"]
+                    },
+                    "ex14": {
+                      "order": 14,
+                      "type": "quiz",
+                      "sentenceId": "i_am_father_you_are_mother",
+                      "options": ["i_am_father_you_are_mother", "i_am_mother_you_are_father", "you_are_father_i_am_mother", "i_am_father_you_are_boy"]
+                    },
+                    "ex15": {
+                      "order": 15,
+                      "type": "quiz",
+                      "sentenceId": "i_am_cat_you_are_dog",
+                      "options": ["i_am_cat_you_are_dog", "i_am_dog_you_are_cat", "you_are_cat_i_am_dog", "dog_and_cat"]
+                    }
+                  }
+                },
+                "level6": {
+                  "title": "Practice Test",
+                  "order": 6,
+                  "xp": 150,
+                  "exercises": {
+                    "ex1": {
+                      "order": 1,
+                      "type": "image_select",
+                      "question": "What is this?",
+                      "wordId": "cat",
+                      "correctAnswer": "cat",
+                      "options": ["cat", "dog", "boy", "girl"]
+                    },
+                    "ex2": {
+                      "order": 2,
+                      "type": "image_select",
+                      "question": "What is this?",
+                      "wordId": "dog",
+                      "correctAnswer": "dog",
+                      "options": ["dog", "cat", "boy", "girl"]
+                    },
+                    "ex3": {
+                      "order": 3,
+                      "type": "image_select",
+                      "question": "What is this?",
+                      "wordId": "boy",
+                      "correctAnswer": "boy",
+                      "options": ["boy", "girl", "cat", "dog"]
+                    },
+                    "ex4": {
+                      "order": 4,
+                      "type": "image_select",
+                      "question": "What is this?",
+                      "wordId": "girl",
+                      "correctAnswer": "girl",
+                      "options": ["girl", "boy", "cat", "dog"]
+                    },
+                    "ex5": {
+                      "order": 5,
+                      "type": "image_select",
+                      "question": "What is this?",
+                      "wordId": "mother",
+                      "correctAnswer": "mother",
+                      "options": ["mother", "father", "girl", "boy"]
+                    },
+                    "ex6": {
+                      "order": 6,
+                      "type": "image_select",
+                      "question": "What is this?",
+                      "wordId": "father",
+                      "correctAnswer": "father",
+                      "options": ["father", "mother", "man", "woman"]
+                    },
+                    "ex7": {
+                      "order": 7,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "i_am_boy",
+                      "correctAnswer": "i_am_boy",
+                      "options": ["i_am_boy", "i_am_girl", "i_am_cat", "i_am_dog"]
+                    },
+                    "ex8": {
+                      "order": 8,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "i_am_girl",
+                      "correctAnswer": "i_am_girl",
+                      "options": ["i_am_girl", "i_am_boy", "i_am_cat", "i_am_dog"]
+                    },
+                    "ex9": {
+                      "order": 9,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "i_am_cat",
+                      "correctAnswer": "i_am_cat",
+                      "options": ["i_am_cat", "i_am_dog", "i_am_boy", "i_am_girl"]
+                    },
+                    "ex10": {
+                      "order": 10,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "dog_and_cat",
+                      "correctAnswer": "dog_and_cat",
+                      "options": ["dog_and_cat", "boy_and_girl", "mother_and_father", "cat_and_dog"]
+                    },
+                    "ex11": {
+                      "order": 11,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "boy_and_girl",
+                      "correctAnswer": "boy_and_girl",
+                      "options": ["boy_and_girl", "dog_and_cat", "mother_and_father", "girl_and_boy"]
+                    },
+                    "ex12": {
+                      "order": 12,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "hello_mother",
+                      "correctAnswer": "hello_mother",
+                      "options": ["hello_mother", "hello_father", "hello_you", "i_am_mother"]
+                    },
+                    "ex13": {
+                      "order": 13,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "hello_father",
+                      "correctAnswer": "hello_father",
+                      "options": ["hello_father", "hello_mother", "hello_you", "i_am_father"]
+                    },
+                    "ex14": {
+                      "order": 14,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "you_are_mother",
+                      "correctAnswer": "you_are_mother",
+                      "options": ["you_are_mother", "you_are_father", "i_am_mother", "i_am_father"]
+                    },
+                    "ex15": {
+                      "order": 15,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "you_are_father",
+                      "correctAnswer": "you_are_father",
+                      "options": ["you_are_father", "you_are_mother", "i_am_father", "i_am_mother"]
+                    },
+                    "ex16": {
+                      "order": 16,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "mother_and_father",
+                      "correctAnswer": "mother_and_father",
+                      "options": ["mother_and_father", "father_and_mother", "mother_or_father", "father_or_mother"]
+                    },
+                    "ex17": {
+                      "order": 17,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "boy_or_girl",
+                      "correctAnswer": "boy_or_girl",
+                      "options": ["boy_or_girl", "boy_and_girl", "girl_or_boy", "mother_or_father"]
+                    },
+                    "ex18": {
+                      "order": 18,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "mother_or_father",
+                      "correctAnswer": "mother_or_father",
+                      "options": ["mother_or_father", "mother_and_father", "father_or_mother", "father_and_mother"]
+                    },
+                    "ex19": {
+                      "order": 19,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "hello_you_are_father",
+                      "correctAnswer": "hello_you_are_father",
+                      "options": ["hello_you_are_father", "hello_you_are_mother", "hello_i_am_father", "hello_i_am_mother"]
+                    },
+                    "ex20": {
+                      "order": 20,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "i_am_father_you_are_mother",
+                      "correctAnswer": "i_am_father_you_are_mother",
+                      "options": ["i_am_father_you_are_mother", "i_am_mother_you_are_father", "father_and_mother", "mother_and_father"]
+                    },
+                    "ex21": {
+                      "order": 21,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "i_am_cat_you_are_dog",
+                      "correctAnswer": "i_am_cat_you_are_dog",
+                      "options": ["i_am_cat_you_are_dog", "i_am_dog_you_are_cat", "dog_and_cat", "cat_and_dog"]
+                    },
+                    "ex22": {
+                      "order": 22,
+                      "type": "image_select",
+                      "question": "What is this?",
+                      "wordId": "hello",
+                      "correctAnswer": "hello",
+                      "options": ["hello", "i", "am", "and"]
+                    },
+                    "ex23": {
+                      "order": 23,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "hello_you_are_girl",
+                      "correctAnswer": "hello_you_are_girl",
+                      "options": ["hello_you_are_girl", "hello_you_are_boy", "hello_i_am_girl", "you_are_girl"]
+                    },
+                    "ex24": {
+                      "order": 24,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "father_and_mother",
+                      "correctAnswer": "father_and_mother",
+                      "options": ["father_and_mother", "mother_and_father", "father_or_mother", "mother_or_father"]
+                    },
+                    "ex25": {
+                      "order": 25,
+                      "type": "sentence_match",
+                      "question": "Match the sentence",
+                      "sentenceId": "father_or_mother",
+                      "correctAnswer": "father_or_mother",
+                      "options": ["father_or_mother", "father_and_mother", "mother_or_father", "mother_and_father"]
+                    }
+                  }
+                }
+              }
+            },
+            "lesson2": {
+              "title": "Common Phrases",
+              "xp": 5,
+              "order": 2,
+              "levels": {
+                "level1": {
+                  "title": "Everyday Greetings",
+                  "order": 1,
+                  "xp": 25,
+                  "exercises": {
+                    "ex1": {"order": 1, "type": "learn", "wordId": "good_morning"},
+                    "ex2": {"order": 2, "type": "learn", "wordId": "good_night"},
+                    "ex3": {"order": 3, "type": "learn", "wordId": "please"},
+                    "ex4": {"order": 4, "type": "quiz", "wordId": "good_morning", "options": ["good_morning", "good_night", "please", "thank_you"]},
+                    "ex5": {"order": 5, "type": "quiz", "wordId": "good_night", "options": ["good_morning", "good_night", "please", "thank_you"]},
+                    "ex6": {"order": 6, "type": "learn", "wordId": "thank_you"},
+                    "ex7": {"order": 7, "type": "quiz", "wordId": "please", "options": ["good_morning", "good_night", "please", "thank_you"]},
+                    "ex8": {"order": 8, "type": "quiz", "wordId": "thank_you", "options": ["good_morning", "good_night", "please", "thank_you"]},
+                    "ex9": {"order": 9, "type": "learn", "wordId": "sorry"},
+                    "ex10": {"order": 10, "type": "quiz", "wordId": "sorry", "options": ["sorry", "please", "thank_you", "hello"]},
+                    "ex11": {"order": 11, "type": "learn", "wordId": "excuse_me"},
+                    "ex12": {"order": 12, "type": "quiz", "wordId": "excuse_me", "options": ["excuse_me", "sorry", "please", "hello"]}
+                  }
+                },
+                "level2": {
+                  "title": "Question Words",
+                  "order": 2,
+                  "xp": 35,
+                  "exercises": {
+                    "ex1": {"order": 1, "type": "learn", "wordId": "what"},
+                    "ex2": {"order": 2, "type": "learn", "wordId": "where"},
+                    "ex3": {"order": 3, "type": "quiz", "wordId": "what", "options": ["what", "where", "who", "why"]},
+                    "ex4": {"order": 4, "type": "quiz", "wordId": "where", "options": ["what", "where", "who", "why"]},
+                    "ex5": {"order": 5, "type": "learn", "wordId": "who"},
+                    "ex6": {"order": 6, "type": "learn", "wordId": "why"},
+                    "ex7": {"order": 7, "type": "quiz", "wordId": "who", "options": ["what", "where", "who", "why"]},
+                    "ex8": {"order": 8, "type": "quiz", "wordId": "why", "options": ["what", "where", "who", "why"]},
+                    "ex9": {"order": 9, "type": "learn", "wordId": "how"},
+                    "ex10": {"order": 10, "type": "quiz", "wordId": "how", "options": ["how", "what", "where", "who"]}
+                  }
+                },
+                "level3": {
+                  "title": "Common Responses",
+                  "order": 3,
+                  "xp": 40,
+                  "exercises": {
+                    "ex1": {"order": 1, "type": "learn", "wordId": "yes"},
+                    "ex2": {"order": 2, "type": "learn", "wordId": "no"},
+                    "ex3": {"order": 3, "type": "quiz", "wordId": "yes", "options": ["yes", "no", "maybe", "ok"]},
+                    "ex4": {"order": 4, "type": "quiz", "wordId": "no", "options": ["yes", "no", "maybe", "ok"]},
+                    "ex5": {"order": 5, "type": "learn", "wordId": "maybe"},
+                    "ex6": {"order": 6, "type": "learn", "wordId": "ok"},
+                    "ex7": {"order": 7, "type": "quiz", "wordId": "maybe", "options": ["yes", "no", "maybe", "ok"]},
+                    "ex8": {"order": 8, "type": "quiz", "wordId": "ok", "options": ["yes", "no", "maybe", "ok"]}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

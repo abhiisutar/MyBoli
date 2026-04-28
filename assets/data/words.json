@@ -1,0 +1,677 @@
+{
+  "you": {
+    "image": "",
+    "translations": {
+      "mr": { "text": "तू", "pronunciation": "tu" },
+      "hi": { "text": "तुम", "pronunciation": "tum" },
+      "kn": { "text": "ನೀನು", "pronunciation": "neenu" },
+      "ta": { "text": "நீ", "pronunciation": "nee" },
+      "te": { "text": "నువ్వు", "pronunciation": "nuvvu" },
+      "ml": { "text": "നീ", "pronunciation": "nee" },
+      "bn": { "text": "তুমি", "pronunciation": "tumi" },
+      "gu": { "text": "તું", "pronunciation": "tu" },
+      "pa": { "text": "ਤੂੰ", "pronunciation": "tu" },
+      "or": { "text": "ତୁ", "pronunciation": "tu" },
+      "en": { "text": "You", "pronunciation": "yoo" }
+    }
+  },
+  "are": {
+    "image": "",
+    "translations": {
+      "mr": { "text": "आहेस", "pronunciation": "aahes" },
+      "hi": { "text": "हो", "pronunciation": "ho" },
+      "kn": { "text": "ಇದ್ದೀಯ", "pronunciation": "iddiya" },
+      "ta": { "text": "இருக்கிறாய்", "pronunciation": "irukkiray" },
+      "te": { "text": "ఉన్నావు", "pronunciation": "unnaavu" },
+      "ml": { "text": "ആണ്", "pronunciation": "aanu" },
+      "bn": { "text": "হও", "pronunciation": "hao" },
+      "gu": { "text": "છે", "pronunciation": "chhe" },
+      "pa": { "text": "ਹੈਂ", "pronunciation": "hain" },
+      "or": { "text": "ଅଛୁ", "pronunciation": "achhu" },
+      "en": { "text": "are", "pronunciation": "ar" }
+    }
+  },
+    "hello_mother": {
+      "images": ["mother.png"],
+      "translations": {
+        "mr": { "text": "नमस्कार आई", "pronunciation": "namaskar aai" },
+        "hi": { "text": "नमस्ते माँ", "pronunciation": "namaste maa" },
+        "kn": { "text": "ನಮಸ್ಕಾರ ತಾಯಿ", "pronunciation": "namaskara taayi" },
+        "ta": { "text": "வணக்கம் அம்மா", "pronunciation": "vanakkam amma" },
+        "te": { "text": "నమస్కారం అమ్మ", "pronunciation": "namaskaram amma" },
+        "ml": { "text": "നമസ്കാരം അമ്മ", "pronunciation": "namaskaram amma" },
+        "bn": { "text": "নমস্কার মা", "pronunciation": "nomoshkar ma" },
+        "gu": { "text": "નમસ્તે માતા", "pronunciation": "namaste mata" },
+        "pa": { "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਮਾਂ", "pronunciation": "sat sri akal maan" },
+        "or": { "text": "ନମସ୍କାର ମାଆ", "pronunciation": "namaskara maa" },
+        "en": { "text": "Hello mother", "pronunciation": "hello muh-ther" }
+      }
+    },
+    "hello_father": {
+      "images": ["father.png"],
+      "translations": {
+        "mr": { "text": "नमस्कार बाबा", "pronunciation": "namaskar baba" },
+        "hi": { "text": "नमस्ते पिता", "pronunciation": "namaste pita" },
+        "kn": { "text": "ನಮಸ್ಕಾರ ತಂದೆ", "pronunciation": "namaskara tande" },
+        "ta": { "text": "வணக்கம் அப்பா", "pronunciation": "vanakkam appa" },
+        "te": { "text": "నమస్కారం నాన్న", "pronunciation": "namaskaram nanna" },
+        "ml": { "text": "നമസ്കാരം അച്ഛൻ", "pronunciation": "namaskaram achan" },
+        "bn": { "text": "নমস্কার বাবা", "pronunciation": "nomoshkar baba" },
+        "gu": { "text": "નમસ્તે પિતા", "pronunciation": "namaste pita" },
+        "pa": { "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਪਿਤਾ", "pronunciation": "sat sri akal pita" },
+        "or": { "text": "ନମସ୍କାର ବାପା", "pronunciation": "namaskara bapa" },
+        "en": { "text": "Hello father", "pronunciation": "hello faa-ther" }
+      }
+    },
+    "mother_and_father": {
+      "images": ["mother.png", "father.png"],
+      "translations": {
+        "mr": { "text": "आई आणि बाबा", "pronunciation": "aai aani baba" },
+        "hi": { "text": "माँ और पिता", "pronunciation": "maa aur pita" },
+        "kn": { "text": "ತಾಯಿ ಮತ್ತು ತಂದೆ", "pronunciation": "taayi mattu tande" },
+        "ta": { "text": "அம்மா மற்றும் அப்பா", "pronunciation": "amma matrum appa" },
+        "te": { "text": "అమ్మ మరియు నాన్న", "pronunciation": "amma mariyu nanna" },
+        "ml": { "text": "അമ്മയും അച്ഛനും", "pronunciation": "ammayum achanum" },
+        "bn": { "text": "মা এবং বাবা", "pronunciation": "ma ebong baba" },
+        "gu": { "text": "માતા અને પિતા", "pronunciation": "mata ane pita" },
+        "pa": { "text": "ਮਾਂ ਅਤੇ ਪਿਤਾ", "pronunciation": "maan ate pita" },
+        "or": { "text": "ମାଆ ଏବଂ ବାପା", "pronunciation": "maa ebang bapa" },
+        "en": { "text": "Mother and father", "pronunciation": "muh-ther and faa-ther" }
+      }
+    },
+    "you_are_mother": {
+      "images": ["mother.png"],
+      "translations": {
+        "mr": { "text": "तू आई आहेस", "pronunciation": "tu aai aahes" },
+        "hi": { "text": "तुम माँ हो", "pronunciation": "tum maa ho" },
+        "kn": { "text": "ನೀನು ತಾಯಿ ಇದ್ದೀಯ", "pronunciation": "neenu taayi iddiya" },
+        "ta": { "text": "நீ அம்மா இருக்கிறாய்", "pronunciation": "nee amma irukkiray" },
+        "te": { "text": "నువ్వు అమ్మ ఉన్నావు", "pronunciation": "nuvvu amma unnaavu" },
+        "ml": { "text": "നീ അമ്മ ആണ്", "pronunciation": "nee amma aanu" },
+        "bn": { "text": "তুমি মা হও", "pronunciation": "tumi ma hao" },
+        "gu": { "text": "તું માતા છે", "pronunciation": "tu mata chhe" },
+        "pa": { "text": "ਤੂੰ ਮਾਂ ਹੈਂ", "pronunciation": "tu maan hain" },
+        "or": { "text": "ତୁ ମାଆ ଅଛୁ", "pronunciation": "tu maa achhu" },
+        "en": { "text": "You are mother", "pronunciation": "yoo ar muh-ther" }
+      }
+    },
+    "you_are_father": {
+      "images": ["father.png"],
+      "translations": {
+        "mr": { "text": "तू बाबा आहेस", "pronunciation": "tu baba aahes" },
+        "hi": { "text": "तुम पिता हो", "pronunciation": "tum pita ho" },
+        "kn": { "text": "ನೀನು ತಂದೆ ಇದ್ದೀಯ", "pronunciation": "neenu tande iddiya" },
+        "ta": { "text": "நீ அப்பா இருக்கிறாய்", "pronunciation": "nee appa irukkiray" },
+        "te": { "text": "నువ్వు నాన్న ఉన్నావు", "pronunciation": "nuvvu nanna unnaavu" },
+        "ml": { "text": "നീ അച്ഛൻ ആണ്", "pronunciation": "nee achan aanu" },
+        "bn": { "text": "তুমি বাবা হও", "pronunciation": "tumi baba hao" },
+        "gu": { "text": "તું પિતા છે", "pronunciation": "tu pita chhe" },
+        "pa": { "text": "ਤੂੰ ਪਿਤਾ ਹੈਂ", "pronunciation": "tu pita hain" },
+        "or": { "text": "ତୁ ବାପା ଅଛୁ", "pronunciation": "tu bapa achhu" },
+        "en": { "text": "You are father", "pronunciation": "yoo ar faa-ther" }
+      }
+    },
+    "hello_you_are_father": {
+      "images": ["father.png"],
+      "translations": {
+        "mr": { "text": "नमस्कार, तू बाबा आहेस", "pronunciation": "namaskar, tu baba aahes" },
+        "hi": { "text": "नमस्ते, तुम पिता हो", "pronunciation": "namaste, tum pita ho" },
+        "kn": { "text": "ನಮಸ್ಕಾರ, ನೀನು ತಂದೆ ಇದ್ದೀಯ", "pronunciation": "namaskara, neenu tande iddiya" },
+        "ta": { "text": "வணக்கம், நீ அப்பா இருக்கிறாய்", "pronunciation": "vanakkam, nee appa irukkiray" },
+        "te": { "text": "నమస్కారం, నువ్వు నాన్న ఉన్నావు", "pronunciation": "namaskaram, nuvvu nanna unnaavu" },
+        "ml": { "text": "നമസ്കാരം, നീ അച്ഛൻ ആണ്", "pronunciation": "namaskaram, nee achan aanu" },
+        "bn": { "text": "নমস্কার, তুমি বাবা হও", "pronunciation": "nomoshkar, tumi baba hao" },
+        "gu": { "text": "નમસ્તે, તું પિતા છે", "pronunciation": "namaste, tu pita chhe" },
+        "pa": { "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਤੂੰ ਪਿਤਾ ਹੈਂ", "pronunciation": "sat sri akal, tu pita hain" },
+        "or": { "text": "ନମସ୍କାର, ତୁ ବାପା ଅଛୁ", "pronunciation": "namaskara, tu bapa achhu" },
+        "en": { "text": "Hello, you are father", "pronunciation": "hello, yoo ar faa-ther" }
+      }
+    },
+  "man": {
+    "image": "man.png",
+    "translations": {
+      "mr": { "text": "पुरुष", "pronunciation": "purush" },
+      "hi": { "text": "आदमी", "pronunciation": "aadmi" },
+      "kn": { "text": "ಗಂಡು", "pronunciation": "gandu" },
+      "ta": { "text": "ஆண்", "pronunciation": "aan" },
+      "te": { "text": "మగవాడు", "pronunciation": "magavaadu" },
+      "ml": { "text": "പുരുഷൻ", "pronunciation": "purushan" },
+      "bn": { "text": "পুরুষ", "pronunciation": "purush" },
+      "gu": { "text": "પુરુષ", "pronunciation": "purush" },
+      "pa": { "text": "ਆਦਮੀ", "pronunciation": "aadmi" },
+      "or": { "text": "ପୁରୁଷ", "pronunciation": "purusha" },
+      "en": { "text": "Man", "pronunciation": "man" }
+    }
+  },
+
+  "woman": {
+    "image": "woman.png",
+    "translations": {
+      "mr": { "text": "स्त्री", "pronunciation": "stree" },
+      "hi": { "text": "महिला", "pronunciation": "mahila" },
+      "kn": { "text": "ಮಹಿಳೆ", "pronunciation": "mahile" },
+      "ta": { "text": "பெண்", "pronunciation": "pen" },
+      "te": { "text": "స్త్రీ", "pronunciation": "stree" },
+      "ml": { "text": "സ്ത്രീ", "pronunciation": "stree" },
+      "bn": { "text": "মহিলা", "pronunciation": "mohila" },
+      "gu": { "text": "સ્ત્રી", "pronunciation": "stree" },
+      "pa": { "text": "ਔਰਤ", "pronunciation": "aurat" },
+      "or": { "text": "ମହିଳା", "pronunciation": "mahila" },
+      "en": { "text": "Woman", "pronunciation": "woman" }
+    }
+  },
+
+  "mother": {
+    "image": "mother.png",
+    "translations": {
+      "mr": { "text": "आई", "pronunciation": "aai" },
+      "hi": { "text": "माँ", "pronunciation": "maa" },
+      "kn": { "text": "ತಾಯಿ", "pronunciation": "taayi" },
+      "ta": { "text": "அம்மா", "pronunciation": "amma" },
+      "te": { "text": "అమ్మ", "pronunciation": "amma" },
+      "ml": { "text": "അമ്മ", "pronunciation": "amma" },
+      "bn": { "text": "মা", "pronunciation": "ma" },
+      "gu": { "text": "માતા", "pronunciation": "mata" },
+      "pa": { "text": "ਮਾਂ", "pronunciation": "maa" },
+      "or": { "text": "ମା", "pronunciation": "maa" },
+      "en": { "text": "Mother", "pronunciation": "mother" }
+    }
+  },
+
+  "father": {
+    "image": "father.png",
+    "translations": {
+      "mr": { "text": "वडील", "pronunciation": "vadeel" },
+      "hi": { "text": "पिता", "pronunciation": "pita" },
+      "kn": { "text": "ತಂದೆ", "pronunciation": "tande" },
+      "ta": { "text": "அப்பா", "pronunciation": "appa" },
+      "te": { "text": "నాన్న", "pronunciation": "nanna" },
+      "ml": { "text": "അച്ഛൻ", "pronunciation": "achan" },
+      "bn": { "text": "বাবা", "pronunciation": "baba" },
+      "gu": { "text": "પિતા", "pronunciation": "pita" },
+      "pa": { "text": "ਪਿਤਾ", "pronunciation": "pita" },
+      "or": { "text": "ବାପା", "pronunciation": "bapa" },
+      "en": { "text": "Father", "pronunciation": "father" }
+    }
+  },
+  "cat": {
+    "image": "cat.png",
+    "translations": {
+      "mr": { "text": "मांजर", "pronunciation": "manjar" },
+      "hi": { "text": "बिल्ली", "pronunciation": "billi" },
+      "kn": { "text": "ಬೆಕ್ಕು", "pronunciation": "bekku" },
+      "ta": { "text": "பூனை", "pronunciation": "poonai" },
+      "te": { "text": "పిల్లి", "pronunciation": "pilli" },
+      "ml": { "text": "പൂച്ച", "pronunciation": "poocha" },
+      "bn": { "text": "বিড়াল", "pronunciation": "biral" },
+      "gu": { "text": "બિલાડી", "pronunciation": "biladi" },
+      "pa": { "text": "ਬਿੱਲੀ", "pronunciation": "billi" },
+      "or": { "text": "ବିଲେଇ", "pronunciation": "bilei" },
+      "en": { "text": "Cat", "pronunciation": "cat" }
+    }
+  },
+  "dog": {
+    "image": "dog.png",
+    "translations": {
+      "mr": { "text": "कुत्रा", "pronunciation": "kutra" },
+      "hi": { "text": "कुत्ता", "pronunciation": "kutta" },
+      "kn": { "text": "ನಾಯಿ", "pronunciation": "naayi" },
+      "ta": { "text": "நாய்", "pronunciation": "naai" },
+      "te": { "text": "కుక్క", "pronunciation": "kukka" },
+      "ml": { "text": "നായ", "pronunciation": "naaya" },
+      "bn": { "text": "কুকুর", "pronunciation": "kukur" },
+      "gu": { "text": "કૂતરો", "pronunciation": "kutro" },
+      "pa": { "text": "ਕੁੱਤਾ", "pronunciation": "kutta" },
+      "or": { "text": "କୁକୁର", "pronunciation": "kukur" },
+      "en": { "text": "Dog", "pronunciation": "dog" }
+    }
+  },
+  "boy": {
+    "image": "boy.png",
+    "translations": {
+      "mr": { "text": "मुलगा", "pronunciation": "mulga" },
+      "hi": { "text": "लड़का", "pronunciation": "ladka" },
+      "kn": { "text": "ಹುಡುಗ", "pronunciation": "huduga" },
+      "ta": { "text": "சிறுவன்", "pronunciation": "siruvan" },
+      "te": { "text": "బాలుడు", "pronunciation": "baludu" },
+      "ml": { "text": "ആൺകുട്ടി", "pronunciation": "aankutti" },
+      "bn": { "text": "ছেলে", "pronunciation": "chele" },
+      "gu": { "text": "છોકરો", "pronunciation": "chokro" },
+      "pa": { "text": "ਮੁੰਡਾ", "pronunciation": "munda" },
+      "or": { "text": "ବାଳକ", "pronunciation": "balaka" },
+      "en": { "text": "Boy", "pronunciation": "boy" }
+    }
+  },
+  "hello": {
+    "image": "hello.png",
+    "translations": {
+      "mr": { "text": "नमस्कार", "pronunciation": "namaskar" },
+      "hi": { "text": "नमस्ते", "pronunciation": "namaste" },
+      "kn": { "text": "ನಮಸ್ಕಾರ", "pronunciation": "namaskara" },
+      "ta": { "text": "வணக்கம்", "pronunciation": "vanakkam" },
+      "te": { "text": "నమస్కారం", "pronunciation": "namaskaram" },
+      "ml": { "text": "നമസ്കാരം", "pronunciation": "namaskaram" },
+      "bn": { "text": "নমস্কার", "pronunciation": "nomoshkar" },
+      "gu": { "text": "નમસ્તે", "pronunciation": "namaste" },
+      "pa": { "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", "pronunciation": "sat sri akal" },
+      "or": { "text": "ନମସ୍କାର", "pronunciation": "namaskara" },
+      "en": { "text": "Hello", "pronunciation": "hello" }
+    }
+  },
+  "i": {
+    "image": "girl.png",
+    "translations": {
+      "mr": { "text": "मी", "pronunciation": "mee" },
+      "hi": { "text": "मैं", "pronunciation": "main" },
+      "kn": { "text": "ನಾನು", "pronunciation": "naanu" },
+      "ta": { "text": "நான்", "pronunciation": "naan" },
+      "te": { "text": "నేను", "pronunciation": "nenu" },
+      "ml": { "text": "ഞാൻ", "pronunciation": "nyan" },
+      "bn": { "text": "আমি", "pronunciation": "ami" },
+      "gu": { "text": "હું", "pronunciation": "hu" },
+      "pa": { "text": "ਮੈਂ", "pronunciation": "main" },
+      "or": { "text": "ମୁଁ", "pronunciation": "mu" },
+      "en": { "text": "I", "pronunciation": "eye" }
+    }
+  },
+  "am": {
+    "image": "",
+    "translations": {
+      "mr": { "text": "आहे", "pronunciation": "aahe" },
+      "hi": { "text": "हूँ", "pronunciation": "hoon" },
+      "kn": { "text": "ಇದ್ದೇನೆ", "pronunciation": "iddenae" },
+      "ta": { "text": "இருக்கிறேன்", "pronunciation": "irukkiren" },
+      "te": { "text": "ఉన్నాను", "pronunciation": "unnaanu" },
+      "ml": { "text": "ആണ്", "pronunciation": "aanu" },
+      "bn": { "text": "ছি", "pronunciation": "chi" },
+      "gu": { "text": "છું", "pronunciation": "chhu" },
+      "pa": { "text": "ਹਾਂ", "pronunciation": "haan" },
+      "or": { "text": "ଅଛି", "pronunciation": "achhi" },
+      "en": { "text": "am", "pronunciation": "am" }
+    }
+  },
+  "girl": {
+    "image": "girl.png",
+    "translations": {
+      "mr": { "text": "मुलगी", "pronunciation": "mulgi" },
+      "hi": { "text": "लड़की", "pronunciation": "ladki" },
+      "kn": { "text": "ಹುಡುಗಿ", "pronunciation": "hudugi" },
+      "ta": { "text": "சிறுமி", "pronunciation": "sirumi" },
+      "te": { "text": "బాలిక", "pronunciation": "baalika" },
+      "ml": { "text": "പെൺകുട്ടി", "pronunciation": "penkutti" },
+      "bn": { "text": "মেয়ে", "pronunciation": "meye" },
+      "gu": { "text": "છોકરી", "pronunciation": "chokri" },
+      "pa": { "text": "ਕੁੜੀ", "pronunciation": "kudi" },
+      "or": { "text": "ଝିଅ", "pronunciation": "jhia" },
+      "en": { "text": "Girl", "pronunciation": "gurl" }
+    }
+  },
+  "and": {
+    "image": "",
+    "translations": {
+      "mr": { "text": "आणि", "pronunciation": "aani" },
+      "hi": { "text": "और", "pronunciation": "aur" },
+      "kn": { "text": "ಮತ್ತು", "pronunciation": "mattu" },
+      "ta": { "text": "மற்றும்", "pronunciation": "matrum" },
+      "te": { "text": "మరియు", "pronunciation": "mariyu" },
+      "ml": { "text": "ഒപ്പം", "pronunciation": "oppam" },
+      "bn": { "text": "এবং", "pronunciation": "ebong" },
+      "gu": { "text": "અને", "pronunciation": "ane" },
+      "pa": { "text": "ਅਤੇ", "pronunciation": "ate" },
+      "or": { "text": "ଏବଂ", "pronunciation": "ebang" },
+      "en": { "text": "and", "pronunciation": "and" }
+    }
+  },
+  "i_am_boy": {
+    "images": ["boy.png"],
+    "translations": {
+      "mr": { "text": "मी मुलगा आहे", "pronunciation": "mee mulga aahe" },
+      "hi": { "text": "मैं लड़का हूँ", "pronunciation": "main ladka hoon" },
+      "kn": { "text": "ನಾನು ಹುಡುಗನಾಗಿದ್ದೇನೆ", "pronunciation": "naanu huduganagiddene" },
+      "ta": { "text": "நான் சிறுவன்", "pronunciation": "naan siruvan" },
+      "te": { "text": "నేను బాలుడిని", "pronunciation": "nenu baaludini" },
+      "ml": { "text": "ഞാൻ ആൺകുട്ടിയാണ്", "pronunciation": "nyan aankuttiyaanu" },
+      "bn": { "text": "আমি ছেলে", "pronunciation": "ami chele" },
+      "gu": { "text": "હું છોકરો છું", "pronunciation": "hu chokro chhu" },
+      "pa": { "text": "ਮੈਂ ਮੁੰਡਾ ਹਾਂ", "pronunciation": "main munda haan" },
+      "or": { "text": "ମୁଁ ବାଳକ", "pronunciation": "mu balaka" },
+      "en": { "text": "I am a boy", "pronunciation": "eye am uh boy" }
+    }
+  },
+  "i_am_girl": {
+    "images": ["girl.png"],
+    "translations": {
+      "mr": { "text": "मी मुलगी आहे", "pronunciation": "mee mulgi aahe" },
+      "hi": { "text": "मैं लड़की हूँ", "pronunciation": "main ladki hoon" },
+      "kn": { "text": "ನಾನು ಹುಡುಗಿಯಾಗಿದ್ದೇನೆ", "pronunciation": "naanu hudugiyagiddene" },
+      "ta": { "text": "நான் சிறுமி", "pronunciation": "naan sirumi" },
+      "te": { "text": "నేను బాలికను", "pronunciation": "nenu baalikanu" },
+      "ml": { "text": "ഞാൻ പെൺകുട്ടിയാണ്", "pronunciation": "nyan penkuttiyaanu" },
+      "bn": { "text": "আমি মেয়ে", "pronunciation": "ami meye" },
+      "gu": { "text": "હું છોકરી છું", "pronunciation": "hu chokri chhu" },
+      "pa": { "text": "ਮੈਂ ਕੁੜੀ ਹਾਂ", "pronunciation": "main kudi haan" },
+      "or": { "text": "ମୁଁ ଝିଅ", "pronunciation": "mu jhia" },
+      "en": { "text": "I am a girl", "pronunciation": "eye am uh gurl" }
+    }
+  },
+  "i_am_cat": {
+    "images": ["cat.png"],
+    "translations": {
+      "mr": { "text": "मी मांजर आहे", "pronunciation": "mee maanjar aahe" },
+      "hi": { "text": "मैं बिल्ली हूँ", "pronunciation": "main billi hoon" },
+      "kn": { "text": "ನಾನು ಬೆಕ್ಕು", "pronunciation": "naanu bekku" },
+      "ta": { "text": "நான் பூனை", "pronunciation": "naan poonai" },
+      "te": { "text": "నేను పిల్లిని", "pronunciation": "nenu pillini" },
+      "ml": { "text": "ഞാൻ പൂച്ചയാണ്", "pronunciation": "nyan poochayaanu" },
+      "bn": { "text": "আমি বেড়াল", "pronunciation": "ami beral" },
+      "gu": { "text": "હું બિલાડી છું", "pronunciation": "hu biladi chhu" },
+      "pa": { "text": "ਮੈਂ ਬਿੱਲੀ ਹਾਂ", "pronunciation": "main billi haan" },
+      "or": { "text": "ମୁଁ ବିଲେଇ", "pronunciation": "mu bilei" },
+      "en": { "text": "I am a cat", "pronunciation": "eye am uh kat" }
+    }
+  },
+  "i_am_dog": {
+    "images": ["dog.png"],
+    "translations": {
+      "mr": { "text": "मी कुत्रा आहे", "pronunciation": "mee kutra aahe" },
+      "hi": { "text": "मैं कुत्ता हूँ", "pronunciation": "main kutta hoon" },
+      "kn": { "text": "ನಾನು ನಾಯಿ", "pronunciation": "naanu naayi" },
+      "ta": { "text": "நான் நாய்", "pronunciation": "naan naai" },
+      "te": { "text": "నేను కుక్కను", "pronunciation": "nenu kukkanu" },
+      "ml": { "text": "ഞാൻ നായയാണ്", "pronunciation": "nyan naayayaanu" },
+      "bn": { "text": "আমি কুকুর", "pronunciation": "ami kukur" },
+      "gu": { "text": "હું કૂતરો છું", "pronunciation": "hu kutro chhu" },
+      "pa": { "text": "ਮੈਂ ਕੁੱਤਾ ਹਾਂ", "pronunciation": "main kutta haan" },
+      "or": { "text": "ମୁଁ କୁକୁର", "pronunciation": "mu kukura" },
+      "en": { "text": "I am a dog", "pronunciation": "eye am uh dog" }
+    }
+  },
+  "dog_and_cat": {
+    "images": ["dog.png", "cat.png"],
+    "translations": {
+      "mr": { "text": "कुत्रा आणि मांजर", "pronunciation": "kutra aani maanjar" },
+      "hi": { "text": "कुत्ता और बिल्ली", "pronunciation": "kutta aur billi" },
+      "kn": { "text": "ನಾಯಿ ಮತ್ತು ಬೆಕ್ಕು", "pronunciation": "naayi mattu bekku" },
+      "ta": { "text": "நாய் மற்றும் பூனை", "pronunciation": "naai matrum poonai" },
+      "te": { "text": "కుక్క మరియు పిల్లి", "pronunciation": "kukka mariyu pilli" },
+      "ml": { "text": "നായയും പൂച്ചയും", "pronunciation": "naayayum poochayum" },
+      "bn": { "text": "কুকুর এবং বিড়াল", "pronunciation": "kukur ebong biral" },
+      "gu": { "text": "કૂતરો અને બિલાડી", "pronunciation": "kutro ane biladi" },
+      "pa": { "text": "ਕੁੱਤਾ ਅਤੇ ਬਿੱਲੀ", "pronunciation": "kutta ate billi" },
+      "or": { "text": "କୁକୁର ଏବଂ ବିଲେଇ", "pronunciation": "kukura ebang bilei" },
+      "en": { "text": "Dog and cat", "pronunciation": "dog and kat" }
+    }
+  },
+  "boy_and_girl": {
+    "images": ["boy.png", "girl.png"],
+    "translations": {
+      "mr": { "text": "मुलगा आणि मुलगी", "pronunciation": "mulga aani mulgi" },
+      "hi": { "text": "लड़का और लड़की", "pronunciation": "ladka aur ladki" },
+      "kn": { "text": "ಹುಡುಗ ಮತ್ತು ಹುಡುಗಿ", "pronunciation": "huduga mattu hudugi" },
+      "ta": { "text": "சிறுவன் மற்றும் சிறுமி", "pronunciation": "siruvan matrum sirumi" },
+      "te": { "text": "బాలుడు మరియు బాలిక", "pronunciation": "baaludu mariyu baalika" },
+      "ml": { "text": "ആൺകുട്ടിയും പെൺകുട്ടിയും", "pronunciation": "aankuttiyum penkuttiyum" },
+      "bn": { "text": "ছেলে এবং মেয়ে", "pronunciation": "chele ebong meye" },
+      "gu": { "text": "છોકરો અને છોકરી", "pronunciation": "chokro ane chokri" },
+      "pa": { "text": "ਮੁੰਡਾ ਅਤੇ ਕੁੜੀ", "pronunciation": "munda ate kudi" },
+      "or": { "text": "ବାଳକ ଏବଂ ଝିଅ", "pronunciation": "balaka ebang jhia" },
+      "en": { "text": "Boy and girl", "pronunciation": "boy and gurl" }
+    }
+  },
+  "or": {
+    "image": "",
+    "translations": {
+      "mr": { "text": "किंवा", "pronunciation": "kinva" },
+      "hi": { "text": "या", "pronunciation": "ya" },
+      "kn": { "text": "ಅಥವಾ", "pronunciation": "athava" },
+      "ta": { "text": "அல்லது", "pronunciation": "allathu" },
+      "te": { "text": "లేదా", "pronunciation": "leda" },
+      "ml": { "text": "അല്ലെങ്കിൽ", "pronunciation": "allenkil" },
+      "bn": { "text": "বা", "pronunciation": "ba" },
+      "gu": { "text": "અથવા", "pronunciation": "athava" },
+      "pa": { "text": "ਜਾਂ", "pronunciation": "jaan" },
+      "or": { "text": "କିମ୍ବା", "pronunciation": "kimba" },
+      "en": { "text": "or", "pronunciation": "or" }
+    }
+  },
+  "boy_or_girl": {
+    "images": ["boy.png", "girl.png"],
+    "translations": {
+      "mr": { "text": "मुलगा किंवा मुलगी", "pronunciation": "mulga kinva mulgi" },
+      "hi": { "text": "लड़का या लड़की", "pronunciation": "ladka ya ladki" },
+      "kn": { "text": "ಹುಡುಗ ಅಥವಾ ಹುಡುಗಿ", "pronunciation": "huduga athava hudugi" },
+      "ta": { "text": "சிறுவன் அல்லது சிறுமி", "pronunciation": "siruvan allathu sirumi" },
+      "te": { "text": "బాలుడు లేదా బాలిక", "pronunciation": "baaludu leda baalika" },
+      "ml": { "text": "ആൺകുട്ടി അല്ലെങ്കിൽ പെൺകുട്ടി", "pronunciation": "aankutti allenkil penkutti" },
+      "bn": { "text": "ছেলে বা মেয়ে", "pronunciation": "chele ba meye" },
+      "gu": { "text": "છોકરો અથવા છોકરી", "pronunciation": "chokro athava chokri" },
+      "pa": { "text": "ਮੁੰਡਾ ਜਾਂ ਕੁੜੀ", "pronunciation": "munda jaan kudi" },
+      "or": { "text": "ବାଳକ କିମ୍ବା ଝିଅ", "pronunciation": "balaka kimba jhia" },
+      "en": { "text": "Boy or girl", "pronunciation": "boy or gurl" }
+    }
+  },
+  "mother_or_father": {
+    "images": ["mother.png", "father.png"],
+    "translations": {
+      "mr": { "text": "आई किंवा बाबा", "pronunciation": "aai kinva baba" },
+      "hi": { "text": "माँ या पिता", "pronunciation": "maa ya pita" },
+      "kn": { "text": "ತಾಯಿ ಅಥವಾ ತಂದೆ", "pronunciation": "taayi athava tande" },
+      "ta": { "text": "அம்மா அல்லது அப்பா", "pronunciation": "amma allathu appa" },
+      "te": { "text": "అమ్మ లేదా నాన్న", "pronunciation": "amma leda nanna" },
+      "ml": { "text": "അമ്മ അല്ലെങ്കിൽ അച്ഛൻ", "pronunciation": "amma allenkil achan" },
+      "bn": { "text": "মা বা বাবা", "pronunciation": "ma ba baba" },
+      "gu": { "text": "માતા અથવા પિતા", "pronunciation": "mata athava pita" },
+      "pa": { "text": "ਮਾਂ ਜਾਂ ਪਿਤਾ", "pronunciation": "maan jaan pita" },
+      "or": { "text": "ମାଆ କିମ୍ବା ବାପା", "pronunciation": "maa kimba bapa" },
+      "en": { "text": "Mother or father", "pronunciation": "muh-ther or faa-ther" }
+    }
+  },
+  "you_are_boy": {
+    "images": ["boy.png"],
+    "translations": {
+      "mr": { "text": "तू मुलगा आहेस", "pronunciation": "tu mulga aahes" },
+      "hi": { "text": "तुम लड़का हो", "pronunciation": "tum ladka ho" },
+      "kn": { "text": "ನೀನು ಹುಡುಗ ಇದ್ದೀಯ", "pronunciation": "neenu huduga iddiya" },
+      "ta": { "text": "நீ சிறுவன்", "pronunciation": "nee siruvan" },
+      "te": { "text": "నువ్వు బాలుడివి", "pronunciation": "nuvvu baaludivi" },
+      "ml": { "text": "നീ ആൺകുട്ടിയാണ്", "pronunciation": "nee aankuttiyaanu" },
+      "bn": { "text": "তুমি ছেলে", "pronunciation": "tumi chele" },
+      "gu": { "text": "તું છોકરો છે", "pronunciation": "tu chokro chhe" },
+      "pa": { "text": "ਤੂੰ ਮੁੰਡਾ ਹੈਂ", "pronunciation": "tu munda hain" },
+      "or": { "text": "ତୁ ବାଳକ", "pronunciation": "tu balaka" },
+      "en": { "text": "You are a boy", "pronunciation": "yoo ar uh boy" }
+    }
+  },
+  "hello_i_am_boy": {
+    "images": ["boy.png"],
+    "translations": {
+      "mr": { "text": "नमस्कार, मी मुलगा आहे", "pronunciation": "namaskar, mee mulga aahe" },
+      "hi": { "text": "नमस्ते, मैं लड़का हूँ", "pronunciation": "namaste, main ladka hoon" },
+      "kn": { "text": "ನಮಸ್ಕಾರ, ನಾನು ಹುಡುಗನಾಗಿದ್ದೇನೆ", "pronunciation": "namaskara, naanu huduganagiddene" },
+      "ta": { "text": "வணக்கம், நான் சிறுவன்", "pronunciation": "vanakkam, naan siruvan" },
+      "te": { "text": "నమస్కారం, నేను బాలుడిని", "pronunciation": "namaskaram, nenu baaludini" },
+      "ml": { "text": "നമസ്കാരം, ഞാൻ ആൺകുട്ടിയാണ്", "pronunciation": "namaskaram, nyan aankuttiyaanu" },
+      "bn": { "text": "নমস্কার, আমি ছেলে", "pronunciation": "nomoshkar, ami chele" },
+      "gu": { "text": "નમસ્તે, હું છોકરો છું", "pronunciation": "namaste, hu chokro chhu" },
+      "pa": { "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਮੁੰਡਾ ਹਾਂ", "pronunciation": "sat sri akal, main munda haan" },
+      "or": { "text": "ନମସ୍କାର, ମୁଁ ବାଳକ", "pronunciation": "namaskara, mu balaka" },
+      "en": { "text": "Hello, I am a boy", "pronunciation": "hello, eye am uh boy" }
+    }
+  },
+  "hello_you_are_girl": {
+    "images": ["girl.png"],
+    "translations": {
+      "mr": { "text": "नमस्कार, तू मुलगी आहेस", "pronunciation": "namaskar, tu mulgi aahes" },
+      "hi": { "text": "नमस्ते, तुम लड़की हो", "pronunciation": "namaste, tum ladki ho" },
+      "kn": { "text": "ನಮಸ್ಕಾರ, ನೀನು ಹುಡುಗಿ ಇದ್ದೀಯ", "pronunciation": "namaskara, neenu hudugi iddiya" },
+      "ta": { "text": "வணக்கம், நீ சிறுமி", "pronunciation": "vanakkam, nee sirumi" },
+      "te": { "text": "నమస్కారం, నువ్వు బాలికవు", "pronunciation": "namaskaram, nuvvu baalikavu" },
+      "ml": { "text": "നമസ്കാരം, നീ പെൺകുട്ടിയാണ്", "pronunciation": "namaskaram, nee penkuttiyaanu" },
+      "bn": { "text": "নমস্কার, তুমি মেয়ে", "pronunciation": "nomoshkar, tumi meye" },
+      "gu": { "text": "નમસ્તે, તું છોકરી છે", "pronunciation": "namaste, tu chokri chhe" },
+      "pa": { "text": "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਤੂੰ ਕੁੜੀ ਹੈਂ", "pronunciation": "sat sri akal, tu kudi hain" },
+      "or": { "text": "ନମସ୍କାର, ତୁ ଝିଅ", "pronunciation": "namaskara, tu jhia" },
+      "en": { "text": "Hello, you are a girl", "pronunciation": "hello, yoo ar uh gurl" }
+    }
+  },
+  "father_and_mother": {
+    "images": ["father.png", "mother.png"],
+    "translations": {
+      "mr": { "text": "बाबा आणि आई", "pronunciation": "baba aani aai" },
+      "hi": { "text": "पिता और माँ", "pronunciation": "pita aur maa" },
+      "kn": { "text": "ತಂದೆ ಮತ್ತು ತಾಯಿ", "pronunciation": "tande mattu taayi" },
+      "ta": { "text": "அப்பா மற்றும் அம்மா", "pronunciation": "appa matrum amma" },
+      "te": { "text": "నాన్న మరియు అమ్మ", "pronunciation": "nanna mariyu amma" },
+      "ml": { "text": "അച്ഛനും അമ്മയും", "pronunciation": "achanum ammayum" },
+      "bn": { "text": "বাবা এবং মা", "pronunciation": "baba ebong ma" },
+      "gu": { "text": "પિતા અને માતા", "pronunciation": "pita ane mata" },
+      "pa": { "text": "ਪਿਤਾ ਅਤੇ ਮਾਂ", "pronunciation": "pita ate maan" },
+      "or": { "text": "ବାପା ଏବଂ ମାଆ", "pronunciation": "bapa ebang maa" },
+      "en": { "text": "Father and mother", "pronunciation": "faa-ther and muh-ther" }
+    }
+  },
+  "father_or_mother": {
+    "images": ["father.png", "mother.png"],
+    "translations": {
+      "mr": { "text": "बाबा किंवा आई", "pronunciation": "baba kinva aai" },
+      "hi": { "text": "पिता या माँ", "pronunciation": "pita ya maa" },
+      "kn": { "text": "ತಂದೆ ಅಥವಾ ತಾಯಿ", "pronunciation": "tande athava taayi" },
+      "ta": { "text": "அப்பா அல்லது அம்மா", "pronunciation": "appa allathu amma" },
+      "te": { "text": "నాన్న లేదా అమ్మ", "pronunciation": "nanna leda amma" },
+      "ml": { "text": "അച്ഛൻ അല്ലെങ്കിൽ അമ്മ", "pronunciation": "achan allenkil amma" },
+      "bn": { "text": "বাবা বা মা", "pronunciation": "baba ba ma" },
+      "gu": { "text": "પિતા અથવા માતા", "pronunciation": "pita athava mata" },
+      "pa": { "text": "ਪਿਤਾ ਜਾਂ ਮਾਂ", "pronunciation": "pita jaan maan" },
+      "or": { "text": "ବାପା କିମ୍ବା ମାଆ", "pronunciation": "bapa kimba maa" },
+      "en": { "text": "Father or mother", "pronunciation": "faa-ther or muh-ther" }
+    }
+  },
+  "i_am_father_you_are_mother": {
+    "images": ["father.png", "mother.png"],
+    "translations": {
+      "mr": { "text": "मी बाबा आहे, तू आई आहेस", "pronunciation": "mee baba aahe, tu aai aahes" },
+      "hi": { "text": "मैं पिता हूँ, तुम माँ हो", "pronunciation": "main pita hoon, tum maa ho" },
+      "kn": { "text": "ನಾನು ತಂದೆ, ನೀನು ತಾಯಿ ಇದ್ದೀಯ", "pronunciation": "naanu tande, neenu taayi iddiya" },
+      "ta": { "text": "நான் அப்பா, நீ அம்மா", "pronunciation": "naan appa, nee amma" },
+      "te": { "text": "నేను నాన్న, నువ్వు అమ్మ", "pronunciation": "nenu nanna, nuvvu amma" },
+      "ml": { "text": "ഞാൻ അച്ഛൻ, നീ അമ്മ", "pronunciation": "nyan achan, nee amma" },
+      "bn": { "text": "আমি বাবা, তুমি মা", "pronunciation": "ami baba, tumi ma" },
+      "gu": { "text": "હું પિતા, તું માતા", "pronunciation": "hu pita, tu mata" },
+      "pa": { "text": "ਮੈਂ ਪਿਤਾ, ਤੂੰ ਮਾਂ", "pronunciation": "main pita, tu maan" },
+      "or": { "text": "ମୁଁ ବାପା, ତୁ ମାଆ", "pronunciation": "mu bapa, tu maa" },
+      "en": { "text": "I am father, you are mother", "pronunciation": "eye am faa-ther, yoo ar muh-ther" }
+    }
+  },
+  "i_am_cat_you_are_dog": {
+    "images": ["cat.png", "dog.png"],
+    "translations": {
+      "mr": { "text": "मी मांजर आहे, तू कुत्रा आहेस", "pronunciation": "mee maanjar aahe, tu kutra aahes" },
+      "hi": { "text": "मैं बिल्ली हूँ, तुम कुत्ता हो", "pronunciation": "main billi hoon, tum kutta ho" },
+      "kn": { "text": "ನಾನು ಬೆಕ್ಕು, ನೀನು ನಾಯಿ ಇದ್ದೀಯ", "pronunciation": "naanu bekku, neenu naayi iddiya" },
+      "ta": { "text": "நான் பூனை, நீ நாய்", "pronunciation": "naan poonai, nee naai" },
+      "te": { "text": "నేను పిల్లి, నువ్వు కుక్క", "pronunciation": "nenu pilli, nuvvu kukka" },
+      "ml": { "text": "ഞാൻ പൂച്ച, നീ നായ", "pronunciation": "nyan poocha, nee naaya" },
+      "bn": { "text": "আমি বেড়াল, তুমি কুকুর", "pronunciation": "ami beral, tumi kukur" },
+      "gu": { "text": "હું બિલાડી, તું કૂતરો", "pronunciation": "hu biladi, tu kutro" },
+      "pa": { "text": "ਮੈਂ ਬਿੱਲੀ, ਤੂੰ ਕੁੱਤਾ", "pronunciation": "main billi, tu kutta" },
+      "or": { "text": "ମୁଁ ବିଲେଇ, ତୁ କୁକୁର", "pronunciation": "mu bilei, tu kukura" },
+      "en": { "text": "I am a cat, you are a dog", "pronunciation": "eye am uh kat, yoo ar uh dog" }
+    }
+  },
+  "good_morning": {
+    "image": "good_morning.png",
+    "translations": {
+      "en": {"text": "Good Morning", "pronunciation": "good morning"},
+      "hi": {"text": "सुप्रभात", "pronunciation": "suprabhaat"},
+      "mr": {"text": "शुभ सकाळ", "pronunciation": "shubh sakaaL"},
+      "ta": {"text": "காலை வணக்கம்", "pronunciation": "kaalai vanakkam"},
+      "te": {"text": "శుభోదయం", "pronunciation": "shubhodayam"},
+      "kn": {"text": "ಶುಭೋದಯ", "pronunciation": "shubhodaya"},
+      "ml": {"text": "സുപ്രഭാതം", "pronunciation": "suprabhaatham"},
+      "gu": {"text": "સુપ્રભાત", "pronunciation": "suprabhaat"},
+      "bn": {"text": "সুপ্রভাত", "pronunciation": "suprabhaat"},
+      "pa": {"text": "ਸੁਪ੍ਰਭਾਤ", "pronunciation": "suprabhaat"},
+      "or": {"text": "ସୁପ୍ରଭାତ", "pronunciation": "suprabhaat"}
+    }
+  },
+  "good_night": {
+    "image": "good_night.png",
+    "translations": {
+      "en": {"text": "Good Night", "pronunciation": "good night"},
+      "hi": {"text": "शुभ रात्रि", "pronunciation": "shubh raatri"},
+      "mr": {"text": "शुभ रात्री", "pronunciation": "shubh raatri"},
+      "ta": {"text": "இனிய இரவு", "pronunciation": "iniya iravu"},
+      "te": {"text": "శుభ రాత్రి", "pronunciation": "shubha raatri"},
+      "kn": {"text": "ಶುಭ ರಾತ್ರಿ", "pronunciation": "shubha raatri"},
+      "ml": {"text": "ശുഭ രാത്രി", "pronunciation": "shubha raathri"},
+      "gu": {"text": "શુભ રાત્રિ", "pronunciation": "shubh raatri"},
+      "bn": {"text": "শুভ রাত্রি", "pronunciation": "shubho ratri"},
+      "pa": {"text": "ਸ਼ੁਭ ਰਾਤ", "pronunciation": "shubh raat"},
+      "or": {"text": "ଶୁଭ ରାତ୍ରି", "pronunciation": "shubha raatri"}
+    }
+  },
+  "please": {
+    "image": "please.png",
+    "translations": {
+      "en": {"text": "Please", "pronunciation": "please"},
+      "hi": {"text": "कृपया", "pronunciation": "kripyaa"},
+      "mr": {"text": "कृपया", "pronunciation": "kripyaa"},
+      "ta": {"text": "தயவு செய்து", "pronunciation": "thayavu seythu"},
+      "te": {"text": "దయచేసి", "pronunciation": "dayachesi"},
+      "kn": {"text": "ದಯವಿಟ್ಟು", "pronunciation": "dayavittu"},
+      "ml": {"text": "ദയവായി", "pronunciation": "dayavaayi"},
+      "gu": {"text": "મહેરબાની કરીને", "pronunciation": "meherbani karine"},
+      "bn": {"text": "অনুগ্রহ করে", "pronunciation": "onugroho kore"},
+      "pa": {"text": "ਕਿਰਪਾ ਕਰਕੇ", "pronunciation": "kirpa karke"},
+      "or": {"text": "ଦୟାକରି", "pronunciation": "dayakari"}
+    }
+  },
+  "thank_you": {
+    "image": "thank_you.png",
+    "translations": {
+      "en": {"text": "Thank You", "pronunciation": "thank you"},
+      "hi": {"text": "धन्यवाद", "pronunciation": "dhanyavaad"},
+      "mr": {"text": "धन्यवाद", "pronunciation": "dhanyavaad"},
+      "ta": {"text": "நன்றி", "pronunciation": "nandri"},
+      "te": {"text": "ధన్యవాదాలు", "pronunciation": "dhanyavaadaalu"},
+      "kn": {"text": "ಧನ್ಯವಾದಗಳು", "pronunciation": "dhanyavaadagalu"},
+      "ml": {"text": "നന്ദി", "pronunciation": "nandi"},
+      "gu": {"text": "આભાર", "pronunciation": "aabhaar"},
+      "bn": {"text": "ধন্যবাদ", "pronunciation": "dhonnobad"},
+      "pa": {"text": "ਧੰਨਵਾਦ", "pronunciation": "dhannvaad"},
+      "or": {"text": "ଧନ୍ୟବାଦ", "pronunciation": "dhanyabaada"}
+    }
+  },
+  "sorry": {
+    "image": "sorry.png",
+    "translations": {
+      "en": {"text": "Sorry", "pronunciation": "sorry"},
+      "hi": {"text": "माफ़ करें", "pronunciation": "maaf karein"},
+      "mr": {"text": "माफ करा", "pronunciation": "maaf kara"},
+      "ta": {"text": "மன்னிக்கவும்", "pronunciation": "mannikkavum"},
+      "te": {"text": "క్షమించండి", "pronunciation": "kshaminchandi"},
+      "kn": {"text": "ಕ್ಷಮಿಸಿ", "pronunciation": "kshamisi"},
+      "ml": {"text": "ക്ഷമിക്കണം", "pronunciation": "kshamikkanam"},
+      "gu": {"text": "માફ કરશો", "pronunciation": "maaf karasho"},
+      "bn": {"text": "দুঃখিত", "pronunciation": "dukkhito"},
+      "pa": {"text": "ਮਾਫ ਕਰਨਾ", "pronunciation": "maaf karna"},
+      "or": {"text": "ଦୁଃଖିତ", "pronunciation": "dukhita"}
+    }
+  },
+  "excuse_me": {
+    "image": "excuse_me.png",
+    "translations": {
+      "en": {"text": "Excuse Me", "pronunciation": "excuse me"},
+      "hi": {"text": "क्षमा करें", "pronunciation": "kshama karein"},
+      "mr": {"text": "एक्सक्यूज मी", "pronunciation": "excuse me"},
+      "ta": {"text": "மன்னிக்கவும்", "pronunciation": "mannikkavum"},
+      "te": {"text": "క్షమించండి", "pronunciation": "kshaminchandi"},
+      "kn": {"text": "ಕ್ಷಮಿಸಿ", "pronunciation": "kshamisi"},
+      "ml": {"text": "എക്സ്ക്യൂസ് മീ", "pronunciation": "excuse mee"},
+      "gu": {"text": "માફ કરશો", "pronunciation": "maaf karasho"},
+      "bn": {"text": "মাফ করবেন", "pronunciation": "maaf korben"},
+      "pa": {"text": "ਮਾਫ ਕਰਨਾ", "pronunciation": "maaf karna"},
+      "or": {"text": "କ୍ଷମା କରନ୍ତୁ", "pronunciation": "kshama karantu"}
+    }
+  }
+}

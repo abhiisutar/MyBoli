@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "646892418343",
+    "project_id": "myboli-6230f",
+    "storage_bucket": "myboli-6230f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:646892418343:android:ea3c8c3f9e0c27807ba502",
+        "android_client_info": {
+          "package_name": "com.example.mbfirebase"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAFv6M738vRagh1jcu39_1AG31pJNbgfqA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
