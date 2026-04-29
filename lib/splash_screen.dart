@@ -38,75 +38,106 @@ class _SplashScreenState extends State<SplashScreen> with SingleTickerProviderSt
 
     _animationController.forward();
 
+    print('MyBoli SplashScreen: Starting navigation timer');
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
+        _navigateAfterDelay();
+      }
+    });
+
+    // Safety timeout: if navigation hasn't happened in 7 seconds, force it
+    Future.delayed(const Duration(seconds: 7), () {
+      if (mounted) {
+        print('MyBoli SplashScreen: Safety timeout triggered');
         _navigateAfterDelay();
       }
     });
   }
 
   void _navigateAfterDelay() async {
-    final prefs = await SharedPreferences.getInstance();
-    final hasSelectedAppLanguage = prefs.getBool('has_selected_app_language') ?? false;
+    try {
+      print('MyBoli SplashScreen: Starting navigation logic');
+      final prefs = await SharedPreferences.getInstance().timeout(const Duration(seconds: 3));
+      print('MyBoli SplashScreen: SharedPreferences loaded');
+      final hasSelectedAppLanguage = prefs.getBool('has_selected_app_language') ?? false;
 
-    // Get app language from SharedPreferences
-    final appLanguage = prefs.getString('app_language') ?? 'en';
-    final appLanguageCode = appLanguage;
+      // Get app language from SharedPreferences
+      final appLanguage = prefs.getString('app_language') ?? 'en';
+      final appLanguageCode = appLanguage;
 
-    if (!hasSelectedAppLanguage) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => AppLanguageSelectionPage(
-            onLanguageSelected: (locale) {
-              widget.onLocaleChanged(locale);
-            },
+      if (!hasSelectedAppLanguage) {
+        print('MyBoli SplashScreen: Language not selected, navigating to selection page');
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AppLanguageSelectionPage(
+              onLanguageSelected: (locale) {
+                widget.onLocaleChanged(locale);
+              },
+            ),
           ),
-        ),
-      );
-      return;
-    }
+        );
+        return;
+      }
 
-    final user = FirebaseAuth.instance.currentUser;
+      final user = FirebaseAuth.instance.currentUser;
+      print('MyBoli SplashScreen: Current user: ${user?.uid}');
 
-    if (user == null) {
+      if (user == null) {
+        print('MyBoli SplashScreen: User not logged in, navigating to login');
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (context) => LoginPage(onLocaleChanged: widget.onLocaleChanged)),
+        );
+        return;
+      }
+
+      print('MyBoli SplashScreen: Fetching user document');
+      // Add timeout to Firestore read
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get()
+          .timeout(const Duration(seconds: 5));
+      print('MyBoli SplashScreen: User document fetched');
+
+      final hasSelectedLanguage = userDoc.data()?['hasSelectedLanguage'] ?? false;
+      final selectedLanguage = userDoc.data()?['selectedLanguageName'] ?? 'Marathi';
+      final languageCode = userDoc.data()?['selectedLanguage'] ?? 'mr';
+
+      if (!mounted) return;
+      if (!hasSelectedLanguage) {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => LearningLanguageSelectionPage(
+              onLocaleChanged: widget.onLocaleChanged,
+            ),
+          ),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => HomePage(
+              selectedLanguage: selectedLanguage,
+              languageCode: languageCode,
+              appLanguage: appLanguage,
+              appLanguageCode: appLanguageCode,
+              onLocaleChanged: widget.onLocaleChanged,
+            ),
+          ),
+        );
+      }
+    } catch (e) {
+      print('MyBoli SplashScreen Error: $e');
+      if (!mounted) return;
+      // Fallback: if something fails, go to login
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (context) => LoginPage(onLocaleChanged: widget.onLocaleChanged)),
-      );
-      return;
-    }
-
-    final userDoc = await FirebaseFirestore.instance
-        .collection('users')
-        .doc(user.uid)
-        .get();
-
-    final hasSelectedLanguage = userDoc.data()?['hasSelectedLanguage'] ?? false;
-    final selectedLanguage = userDoc.data()?['selectedLanguageName'] ?? 'Marathi';
-    final languageCode = userDoc.data()?['selectedLanguage'] ?? 'mr';
-
-    if (!hasSelectedLanguage) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => LearningLanguageSelectionPage(
-            onLocaleChanged: widget.onLocaleChanged,
-          ),
-        ),
-      );
-    } else {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => HomePage(
-            selectedLanguage: selectedLanguage,
-            languageCode: languageCode,
-            appLanguage: appLanguage,
-            appLanguageCode: appLanguageCode,
-            onLocaleChanged: widget.onLocaleChanged,
-          ),
-        ),
       );
     }
   }
