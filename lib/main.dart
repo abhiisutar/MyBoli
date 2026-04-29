@@ -8,13 +8,25 @@ import 'l10n/app_localizations.dart';
 import 'splash_screen.dart';
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    WidgetsFlutterBinding.ensureInitialized();
+    print('Starting MyBoli initialization...');
 
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+    // Check for missing environment variables
+    const String apiKey = String.fromEnvironment('FIREBASE_ANDROID_API_KEY');
+    if (apiKey.isEmpty) {
+      print('WARNING: Firebase API key is missing. Ensure you are running with --dart-define or --dart-define-from-file.');
+    }
 
-  runApp(const MyBoliApp());
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    ).timeout(const Duration(seconds: 5));
+    print('Firebase initialized');
+  } catch (e) {
+    print('MyBoli initialization error: $e');
+  } finally {
+    runApp(const MyBoliApp());
+  }
 }
 
 class MyBoliApp extends StatefulWidget {
