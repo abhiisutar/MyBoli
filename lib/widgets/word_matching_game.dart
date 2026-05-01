@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:audioplayers/audioplayers.dart';
+import '../pages/navBars/chatbot_page.dart';
 import '../services/word_matching_service.dart';
 
 class WordMatchingGame extends StatefulWidget {
   final String learningLanguageCode;
   final String learningLanguageName;
   final String appLanguage;
+  final String appLanguageCode;
   final VoidCallback onGameComplete;
 
   const WordMatchingGame({
@@ -14,6 +16,7 @@ class WordMatchingGame extends StatefulWidget {
     required this.learningLanguageCode,
     required this.learningLanguageName,
     required this.appLanguage,
+    required this.appLanguageCode,
     required this.onGameComplete,
   });
 
@@ -25,6 +28,13 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
   final WordMatchingService _service = WordMatchingService();
   final AudioPlayer _audioPlayer = AudioPlayer();
   final FlutterTts _flutterTts = FlutterTts();
+
+  // Modern Color Theme
+  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
+  final Color _backgroundColor = const Color(0xFFF8FAFC); // Slate 50
+  final Color _surfaceColor = Colors.white;
+  final Color _textColor = const Color(0xFF0F172A); // Slate 900
+  final Color _textMutedColor = const Color(0xFF64748B); // Slate 500
 
   List<Map<String, dynamic>> _allWords = [];
   List<Map<String, dynamic>> _gameWords = [];
@@ -98,11 +108,12 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
   void _playCorrectSound() async {
     try { await _audioPlayer.play(AssetSource('sounds/correct.mp3')); } catch (_) {}
   }
+
   void _playWrongSound() async {
     try { await _audioPlayer.play(AssetSource('sounds/wrong.mp3')); } catch (_) {}
   }
 
-  // New: select word AND play sound
+  // select word AND play sound
   void _selectAndSpeak(String wordId, String wordText) {
     if (_matchedWords.contains(wordId)) return;
     setState(() {
@@ -153,9 +164,14 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
       _service.updateWordStrength(wordId, false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('❌ Correct: ${originalWord['meaning']}'),
-          duration: const Duration(seconds: 1),
-          backgroundColor: Colors.red,
+          content: Text(
+            '❌ Correct meaning is: ${originalWord['meaning']}',
+            style: const TextStyle(fontWeight: FontWeight.bold),
+          ),
+          duration: const Duration(seconds: 2),
+          backgroundColor: Colors.redAccent,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
       setState(() {
@@ -193,55 +209,79 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0A0F0D),
-        body: Center(child: CircularProgressIndicator(color: Colors.orange)),
+      return Scaffold(
+        backgroundColor: _backgroundColor,
+        body: Center(child: CircularProgressIndicator(color: _primaryColor)),
       );
     }
 
     if (_gameWords.isEmpty) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: const Text('Word Matching Game', style: TextStyle(color: Colors.white)),
-          backgroundColor: const Color(0xFF1A2A30),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
+          title: Text(
+              'Word Matching',
+              style: TextStyle(color: _textColor, fontWeight: FontWeight.w800, letterSpacing: -0.5)
           ),
+          backgroundColor: _surfaceColor,
+          elevation: 0,
+          scrolledUnderElevation: 2,
+          iconTheme: IconThemeData(color: _textColor),
+          centerTitle: true,
         ),
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(color: Colors.orange.withOpacity(0.1), shape: BoxShape.circle),
-                child: const Icon(Icons.chat_bubble_outline, size: 60, color: Colors.orange),
-              ),
-              const SizedBox(height: 24),
-              Text(
-                'No words learned yet!',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.grey.shade300),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Chat with the bot to learn ${widget.learningLanguageName} words',
-                style: TextStyle(color: Colors.grey.shade500, fontSize: 14),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 32),
-              ElevatedButton.icon(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.chat),
-                label: const Text('Go to Chatbot'),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+          child: Padding(
+            padding: const EdgeInsets.all(32),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                      color: _primaryColor.withOpacity(0.1),
+                      shape: BoxShape.circle
+                  ),
+                  child: Icon(Icons.chat_bubble_outline_rounded, size: 64, color: _primaryColor),
                 ),
-              ),
-            ],
+                const SizedBox(height: 32),
+                Text(
+                  'No words learned yet!',
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _textColor),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Chat with the tutor to learn new ${widget.learningLanguageName} words before playing.',
+                  style: TextStyle(color: _textMutedColor, fontSize: 16, height: 1.4),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 40),
+                SizedBox(
+                  width: double.infinity,
+                  height: 56,
+                  child: ElevatedButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ChatbotPage(
+                          selectedLanguage: widget.learningLanguageName,
+                          languageCode: widget.learningLanguageCode,
+                          appLanguage: widget.appLanguage,
+                          appLanguageCode: widget.appLanguageCode,
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.chat_rounded, size: 20),
+                    label: const Text('Go to Chatbot', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: _primaryColor,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       );
@@ -249,34 +289,70 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
 
     if (_gameCompleted) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: const Text('Word Matching Game', style: TextStyle(color: Colors.white)),
-          backgroundColor: const Color(0xFF1A2A30),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
+          title: Text(
+              'Word Matching',
+              style: TextStyle(color: _textColor, fontWeight: FontWeight.w800, letterSpacing: -0.5)
           ),
+          backgroundColor: _surfaceColor,
+          elevation: 0,
+          iconTheme: IconThemeData(color: _textColor),
+          centerTitle: true,
         ),
         body: Center(
           child: Container(
             margin: const EdgeInsets.all(24),
-            padding: const EdgeInsets.all(32),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
             decoration: BoxDecoration(
-              gradient: LinearGradient(colors: [Colors.green.shade700, Colors.green.shade500]),
-              borderRadius: BorderRadius.circular(24),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [_primaryColor, const Color(0xFF047857)],
+              ),
+              borderRadius: BorderRadius.circular(32),
+              boxShadow: [
+                BoxShadow(
+                  color: _primaryColor.withOpacity(0.3),
+                  blurRadius: 24,
+                  offset: const Offset(0, 12),
+                )
+              ],
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.emoji_events, size: 64, color: Colors.white),
-                const SizedBox(height: 16),
-                Text('🎉 Perfect! 🎉', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
-                const SizedBox(height: 8),
-                Text('You matched $_score words correctly!', style: const TextStyle(color: Colors.white70, fontSize: 16)),
-                const SizedBox(height: 4),
-                Text('Attempts: $_attempts', style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 14)),
+                Container(
+                  padding: const EdgeInsets.all(20),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.emoji_events_rounded, size: 72, color: Colors.white),
+                ),
                 const SizedBox(height: 24),
+                const Text(
+                    '🎉 Perfect! 🎉',
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, color: Colors.white, letterSpacing: -0.5)
+                ),
+                const SizedBox(height: 12),
+                Text(
+                    'You matched $_score words correctly!',
+                    style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w500)
+                ),
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                      'Attempts: $_attempts',
+                      style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold)
+                  ),
+                ),
+                const SizedBox(height: 40),
                 Row(
                   children: [
                     Expanded(
@@ -284,27 +360,50 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
                         onPressed: _resetGame,
                         style: OutlinedButton.styleFrom(
                           foregroundColor: Colors.white,
-                          side: const BorderSide(color: Colors.white),
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          side: const BorderSide(color: Colors.white, width: 2),
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
-                        child: const Text('Play Again'),
+                        child: const Text('Play Again', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    const SizedBox(width: 16),
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () => Navigator.pop(context),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: Colors.white,
-                          foregroundColor: Colors.green,
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                          foregroundColor: _primaryColor,
+                          elevation: 0,
+                          padding: const EdgeInsets.symmetric(vertical: 16),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         ),
-                        child: const Text('Exit'),
+                        child: const Text('Exit', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                       ),
                     ),
                   ],
+                ),
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ChatbotPage(
+                          selectedLanguage: widget.learningLanguageName,
+                          languageCode: widget.learningLanguageCode,
+                          appLanguage: widget.appLanguage,
+                          appLanguageCode: widget.appLanguageCode,
+                        ),
+                      ),
+                    ),
+                    icon: const Icon(Icons.chat_rounded, color: Colors.white70),
+                    label: const Text(
+                      'Chat with Tutor to learn more',
+                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -314,46 +413,70 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0F0D),
+      backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: Text('Match ${widget.learningLanguageName} Words', style: const TextStyle(color: Colors.white, fontSize: 16)),
-        backgroundColor: const Color(0xFF1A2A30),
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
+        title: Text(
+            'Match ${widget.learningLanguageName} Words',
+            style: TextStyle(color: _textColor, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.5)
         ),
+        backgroundColor: _surfaceColor,
+        elevation: 0,
+        scrolledUnderElevation: 2,
+        shadowColor: Colors.black.withOpacity(0.1),
+        iconTheme: IconThemeData(color: _textColor),
         centerTitle: true,
       ),
       body: Column(
         children: [
+          // Progress Section
           Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            decoration: BoxDecoration(
+              color: _surfaceColor,
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 10, offset: const Offset(0, 4))
+              ],
+            ),
             child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Match the words', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: Colors.grey.shade400)),
+                    Text(
+                        'Match the words',
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: _textMutedColor)
+                    ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: Colors.orange.withOpacity(0.2), borderRadius: BorderRadius.circular(20)),
-                      child: Text('$_score/${_gameWords.length}', style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold, fontSize: 12)),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                          color: _primaryColor.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20)
+                      ),
+                      child: Text(
+                          '$_score / ${_gameWords.length}',
+                          style: TextStyle(color: _primaryColor, fontWeight: FontWeight.w800, fontSize: 13)
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                LinearProgressIndicator(
-                  value: _score / _gameWords.length,
-                  backgroundColor: Colors.grey.shade800,
-                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.orange),
-                  minHeight: 4,
+                const SizedBox(height: 12),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: _score / _gameWords.length,
+                    backgroundColor: Colors.grey.shade200,
+                    valueColor: AlwaysStoppedAnimation<Color>(_primaryColor),
+                    minHeight: 8,
+                  ),
                 ),
               ],
             ),
           ),
+
+          // Game Board
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -361,55 +484,68 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
                   Expanded(
                     child: ListView.builder(
                       itemCount: _gameWords.length,
+                      physics: const BouncingScrollPhysics(),
                       padding: EdgeInsets.zero,
                       itemBuilder: (context, index) {
                         final word = _gameWords[index];
                         final isMatched = _matchedWords.contains(word['id']);
                         final isSelected = _selectedWordId == word['id'];
+
                         return AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.only(bottom: 10),
-                          child: Material(
-                            color: isMatched ? Colors.green.withOpacity(0.15) : (isSelected ? Colors.orange.withOpacity(0.2) : const Color(0xFF1A2A30)),
-                            borderRadius: BorderRadius.circular(12),
-                            child: InkWell(
-                              onTap: isMatched ? null : () => _selectAndSpeak(word['id'], word['word']),
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isMatched ? Colors.green : (isSelected ? Colors.orange : Colors.grey.shade800),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    if (!isMatched)
-                                      GestureDetector(
-                                        onTap: () => _speakWord(word['word']), // optional extra speaker
-                                        child: Container(
-                                          width: 32, height: 32,
-                                          decoration: BoxDecoration(color: isSelected ? Colors.orange : Colors.grey.shade800, shape: BoxShape.circle),
-                                          child: Icon(_isSpeaking ? Icons.stop : Icons.volume_up, size: 16, color: isSelected ? Colors.white : Colors.orange),
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: isMatched ? Colors.green.shade50 : (isSelected ? _primaryColor.withOpacity(0.1) : _surfaceColor),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isMatched ? Colors.green.shade300 : (isSelected ? _primaryColor : Colors.grey.shade200),
+                              width: isSelected || isMatched ? 2 : 1.5,
+                            ),
+                            boxShadow: isMatched || isSelected ? [] : [
+                              BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 2))
+                            ],
+                          ),
+                          child: InkWell(
+                            onTap: isMatched ? null : () => _selectAndSpeak(word['id'], word['word']),
+                            borderRadius: BorderRadius.circular(16),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                              child: Row(
+                                children: [
+                                  if (!isMatched)
+                                    GestureDetector(
+                                      onTap: () => _speakWord(word['word']),
+                                      child: Container(
+                                        width: 36, height: 36,
+                                        decoration: BoxDecoration(
+                                            color: isSelected ? _primaryColor : _primaryColor.withOpacity(0.1),
+                                            shape: BoxShape.circle
                                         ),
-                                      ),
-                                    if (isMatched) const Icon(Icons.check_circle, color: Colors.green, size: 22),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        word['word'],
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.w500,
-                                          color: isMatched ? Colors.green : Colors.white,
-                                          decoration: isMatched ? TextDecoration.lineThrough : null,
+                                        child: Icon(
+                                            _isSpeaking && isSelected ? Icons.stop_rounded : Icons.volume_up_rounded,
+                                            size: 18,
+                                            color: isSelected ? Colors.white : _primaryColor
                                         ),
                                       ),
                                     ),
-                                  ],
-                                ),
+                                  if (isMatched)
+                                    const Padding(
+                                      padding: EdgeInsets.only(left: 6, right: 8),
+                                      child: Icon(Icons.check_circle_rounded, color: Colors.green, size: 24),
+                                    ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      word['word'],
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: isMatched || isSelected ? FontWeight.w700 : FontWeight.w600,
+                                        color: isMatched ? Colors.green.shade700 : _textColor,
+                                        decoration: isMatched ? TextDecoration.lineThrough : null,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                           ),
@@ -418,45 +554,71 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
                     ),
                   ),
                   const SizedBox(width: 16),
+
                   // Right column – meanings
                   Expanded(
                     child: ListView.builder(
                       itemCount: _shuffledMeanings.length,
+                      physics: const BouncingScrollPhysics(),
                       padding: EdgeInsets.zero,
                       itemBuilder: (context, index) {
                         final meaningItem = _shuffledMeanings[index];
                         final isUsed = _matchedWords.contains(meaningItem['id']);
                         final isSelected = _selectedMeaning == meaningItem['meaning'];
+
                         return AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
-                          margin: const EdgeInsets.only(bottom: 10),
-                          child: Material(
-                            color: isUsed ? Colors.grey.shade800.withOpacity(0.3) : (isSelected ? Colors.orange.withOpacity(0.2) : const Color(0xFF1A2A30)),
-                            borderRadius: BorderRadius.circular(12),
-                            child: InkWell(
-                              onTap: isUsed || _selectedWordId == null ? null : () => _selectMeaning(meaningItem['id'], meaningItem['meaning']),
-                              borderRadius: BorderRadius.circular(12),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: isUsed ? Colors.grey.shade700 : (isSelected ? Colors.orange : Colors.grey.shade800),
-                                    width: 1,
-                                  ),
-                                ),
-                                child: Row(
-                                  children: [
-                                    Container(
-                                      width: 32, height: 32,
-                                      decoration: BoxDecoration(color: isUsed ? Colors.grey.shade700 : (isSelected ? Colors.orange : Colors.grey.shade800), shape: BoxShape.circle),
-                                      child: Center(child: Text(String.fromCharCode(65 + index), style: TextStyle(color: isUsed ? Colors.grey : (isSelected ? Colors.white : Colors.orange), fontSize: 12, fontWeight: FontWeight.bold))),
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: isUsed ? Colors.grey.shade100 : (isSelected ? _primaryColor.withOpacity(0.1) : _surfaceColor),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: isUsed ? Colors.grey.shade300 : (isSelected ? _primaryColor : Colors.grey.shade200),
+                              width: isSelected ? 2 : 1.5,
+                            ),
+                            boxShadow: isUsed || isSelected ? [] : [
+                              BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 2))
+                            ],
+                          ),
+                          child: InkWell(
+                            onTap: isUsed || _selectedWordId == null ? null : () => _selectMeaning(meaningItem['id'], meaningItem['meaning']),
+                            borderRadius: BorderRadius.circular(16),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    width: 36, height: 36,
+                                    decoration: BoxDecoration(
+                                        color: isUsed ? Colors.grey.shade200 : (isSelected ? _primaryColor : _primaryColor.withOpacity(0.1)),
+                                        shape: BoxShape.circle
                                     ),
-                                    const SizedBox(width: 10),
-                                    Expanded(child: Text(meaningItem['meaning'], style: TextStyle(fontSize: 15, color: isUsed ? Colors.grey : Colors.white, decoration: isUsed ? TextDecoration.lineThrough : null))),
-                                    if (isUsed) const Icon(Icons.check_circle, color: Colors.green, size: 18),
-                                  ],
-                                ),
+                                    child: Center(
+                                        child: Text(
+                                            String.fromCharCode(65 + index),
+                                            style: TextStyle(
+                                                color: isUsed ? Colors.grey.shade500 : (isSelected ? Colors.white : _primaryColor),
+                                                fontSize: 14,
+                                                fontWeight: FontWeight.w800
+                                            )
+                                        )
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                      child: Text(
+                                          meaningItem['meaning'],
+                                          style: TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: isUsed || isSelected ? FontWeight.w600 : FontWeight.w500,
+                                              color: isUsed ? Colors.grey.shade400 : _textColor,
+                                              decoration: isUsed ? TextDecoration.lineThrough : null
+                                          )
+                                      )
+                                  ),
+                                  if (isUsed)
+                                    const Icon(Icons.check_circle_rounded, color: Colors.green, size: 20),
+                                ],
                               ),
                             ),
                           ),
@@ -468,15 +630,27 @@ class _WordMatchingGameState extends State<WordMatchingGame> {
               ),
             ),
           ),
+
+          // Bottom Hint Bar
           Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: const Color(0xFF1A2A30), borderRadius: const BorderRadius.vertical(top: Radius.circular(16))),
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 24),
+            decoration: BoxDecoration(
+              color: _surfaceColor,
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 16, offset: const Offset(0, -4))
+              ],
+            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.touch_app, size: 16, color: Colors.grey.shade500),
-                const SizedBox(width: 8),
-                Text('Tap a word to hear & select it, then tap its meaning', style: TextStyle(color: Colors.grey.shade500, fontSize: 12)),
+                Icon(Icons.touch_app_rounded, size: 20, color: _primaryColor.withOpacity(0.7)),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Tap a word to hear & select it, then tap its matching meaning.',
+                    style: TextStyle(color: _textMutedColor, fontSize: 13, fontWeight: FontWeight.w600),
+                  ),
+                ),
               ],
             ),
           ),

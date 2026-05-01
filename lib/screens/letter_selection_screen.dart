@@ -1,5 +1,3 @@
-// lib/screens/letter_selection_screen.dart
-
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import '../data/letters_data.dart';
@@ -31,6 +29,13 @@ class _LetterSelectionScreenState extends State<LetterSelectionScreen> {
   String _selectedCategory = "All";
 
   late ScrollController _scrollController;
+
+  // Modern Color Theme
+  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
+  final Color _backgroundColor = const Color(0xFFF8FAFC); // Slate 50
+  final Color _surfaceColor = Colors.white;
+  final Color _textColor = const Color(0xFF0F172A); // Slate 900
+  final Color _textMutedColor = const Color(0xFF64748B); // Slate 500
 
   @override
   void initState() {
@@ -125,47 +130,60 @@ class _LetterSelectionScreenState extends State<LetterSelectionScreen> {
       builder: (context) => Dialog(
         backgroundColor: Colors.transparent,
         child: Container(
-          padding: const EdgeInsets.all(24),
+          padding: const EdgeInsets.all(32),
           decoration: BoxDecoration(
-            color: const Color(0xFF1A2A30),
+            color: _surfaceColor,
             borderRadius: BorderRadius.circular(32),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 24,
+                offset: const Offset(0, 12),
+              ),
+            ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withOpacity(0.2),
+                  color: Colors.green.shade50,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.emoji_events, color: Colors.amber, size: 48),
+                child: const Icon(Icons.emoji_events_rounded, color: Colors.green, size: 64),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 24),
               Text(
                 'Great Job! 🎉',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 24,
-                  fontWeight: FontWeight.bold,
+                style: TextStyle(
+                  color: _textColor,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
                 ),
               ),
               const SizedBox(height: 12),
               Text(
-                'You mastered ${letter.character}',
-                style: const TextStyle(color: Colors.white70, fontSize: 18),
+                'You mastered "${letter.character}"',
+                style: TextStyle(color: _textMutedColor, fontSize: 16, fontWeight: FontWeight.w500),
               ),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(30),
+              const SizedBox(height: 32),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: ElevatedButton(
+                  onPressed: () => Navigator.pop(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _primaryColor,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
+                  child: const Text('Continue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
-                child: const Text('Continue', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -186,42 +204,50 @@ class _LetterSelectionScreenState extends State<LetterSelectionScreen> {
     final filteredLetters = _filteredLetters;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0F0D),
+      backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: const Text(
+        title: Text(
           'Letters',
           style: TextStyle(
-            color: Colors.white,
-            fontWeight: FontWeight.w600,
-            fontSize: 24,
+            color: _textColor,
+            fontWeight: FontWeight.w800,
+            fontSize: 22,
+            letterSpacing: -0.5,
           ),
         ),
-        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        backgroundColor: _surfaceColor,
         elevation: 0,
-        centerTitle: false,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+        scrolledUnderElevation: 2,
+        shadowColor: Colors.black.withOpacity(0.1),
+        centerTitle: true,
+        iconTheme: IconThemeData(color: _textColor),
       ),
       body: Column(
         children: [
           // Search Bar
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
             child: Container(
               decoration: BoxDecoration(
-                color: const Color(0xFF1A2A30),
-                borderRadius: BorderRadius.circular(16),
+                color: _surfaceColor,
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
               child: TextField(
-                style: const TextStyle(color: Colors.white, fontSize: 16),
+                style: TextStyle(color: _textColor, fontSize: 16),
                 decoration: InputDecoration(
                   hintText: 'Search letters...',
-                  hintStyle: TextStyle(color: Colors.grey.shade500),
-                  prefixIcon: const Icon(Icons.search, color: Colors.orange, size: 22),
+                  hintStyle: TextStyle(color: Colors.grey.shade400),
+                  prefixIcon: Icon(Icons.search_rounded, color: _primaryColor, size: 24),
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 ),
                 onChanged: (value) => setState(() => _searchQuery = value),
               ),
@@ -231,45 +257,51 @@ class _LetterSelectionScreenState extends State<LetterSelectionScreen> {
           // Category Filter
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: _surfaceColor,
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: [
+                BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 2))
+              ],
+            ),
             child: Row(
               children: [
-                _buildFilterChip('All', Icons.grid_view),
-                const SizedBox(width: 12),
-                _buildFilterChip('Vowels', Icons.volume_up),
-                const SizedBox(width: 12),
-                _buildFilterChip('Consonants', Icons.abc),
+                _buildFilterChip('All', Icons.grid_view_rounded),
+                _buildFilterChip('Vowels', Icons.record_voice_over_rounded),
+                _buildFilterChip('Consonants', Icons.text_fields_rounded),
               ],
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
 
           // Stats
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: 24),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   '${filteredLetters.length} letters',
-                  style: TextStyle(color: Colors.grey.shade500, fontSize: 13),
+                  style: TextStyle(color: _textMutedColor, fontSize: 14, fontWeight: FontWeight.w600),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.15),
+                    color: _primaryColor.withOpacity(0.1),
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: Text(
                     _selectedCategory,
-                    style: TextStyle(color: Colors.orange.shade300, fontSize: 12, fontWeight: FontWeight.w500),
+                    style: TextStyle(color: _primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
                   ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
 
           // Letter Grid
           Expanded(
@@ -278,23 +310,28 @@ class _LetterSelectionScreenState extends State<LetterSelectionScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.search_off, size: 64, color: Colors.grey.shade600),
+                  Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(color: Colors.grey.shade200, shape: BoxShape.circle),
+                    child: Icon(Icons.search_off_rounded, size: 48, color: Colors.grey.shade500),
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     'No letters found',
-                    style: TextStyle(color: Colors.grey.shade500, fontSize: 16),
+                    style: TextStyle(color: _textMutedColor, fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                 ],
               ),
             )
                 : GridView.builder(
               controller: _scrollController,
-              padding: const EdgeInsets.all(16),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 4,
-                crossAxisSpacing: 12,
-                mainAxisSpacing: 12,
-                childAspectRatio: 0.85,
+                crossAxisSpacing: 16,
+                mainAxisSpacing: 16,
+                childAspectRatio: 0.5,
               ),
               itemCount: filteredLetters.length,
               itemBuilder: (context, index) {
@@ -313,26 +350,28 @@ class _LetterSelectionScreenState extends State<LetterSelectionScreen> {
     return Expanded(
       child: GestureDetector(
         onTap: () => setState(() => _selectedCategory = label),
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: isSelected ? Colors.orange : const Color(0xFF1A2A30),
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: isSelected ? Colors.orange : Colors.grey.shade800,
-            ),
+            color: isSelected ? _primaryColor : Colors.transparent,
+            borderRadius: BorderRadius.circular(20),
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: isSelected ? Colors.white : Colors.orange),
+              Icon(icon, size: 16, color: isSelected ? Colors.white : _textMutedColor),
               const SizedBox(width: 6),
-              Text(
-                label,
-                style: TextStyle(
-                  color: isSelected ? Colors.white : Colors.orange,
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                  fontSize: 13,
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : _textMutedColor,
+                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                    fontSize: 13,
+                  ),
                 ),
               ),
             ],
@@ -347,60 +386,80 @@ class _LetterSelectionScreenState extends State<LetterSelectionScreen> {
       onTap: () => _openLetterPractice(letter),
       child: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF1A2A30),
+          color: _surfaceColor,
           borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
           border: Border.all(
-            color: Colors.orange.withOpacity(0.3),
-            width: 1,
+            color: Colors.grey.shade100,
+            width: 1.5,
           ),
         ),
         child: Stack(
           children: [
             Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    letter.character,
-                    style: const TextStyle(
-                      fontSize: 38,
-                      fontWeight: FontWeight.w600,
-                      color: Colors.orange,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade800,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      letter.transliteration,
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: Colors.grey.shade400,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4), // Added a little horizontal padding
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  mainAxisSize: MainAxisSize.min, // Ensures it only takes needed space
+                  children: [
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          letter.character,
+                          style: TextStyle(
+                            fontSize: 36,
+                            fontWeight: FontWeight.w700,
+                            color: _primaryColor,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: _backgroundColor,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        letter.transliteration,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                          color: _textMutedColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
+
             Positioned(
-              top: 8,
-              right: 8,
+              top: 6,
+              right: 6,
               child: GestureDetector(
                 onTap: () => _speakLetter(letter.character, letter.name),
                 child: Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.2),
+                    color: _primaryColor.withOpacity(0.1),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
-                    _isSpeaking ? Icons.stop : Icons.volume_up,
+                    _isSpeaking ? Icons.stop_rounded : Icons.volume_up_rounded,
                     size: 14,
-                    color: Colors.orange,
+                    color: _primaryColor,
                   ),
                 ),
               ),

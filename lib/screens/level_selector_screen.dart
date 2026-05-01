@@ -28,9 +28,16 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
   final LessonService _service = LessonService();
   final ProgressService _progressService = ProgressService();
   List<Map<String, dynamic>> _levels = [];
-  Map<String, int> _levelStars = {};  // Store stars for each level
+  Map<String, int> _levelStars = {};
   bool _loading = true;
   String? _error;
+
+  // Modern Color Theme
+  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
+  final Color _backgroundColor = const Color(0xFFF8FAFC); // Slate 50
+  final Color _surfaceColor = Colors.white;
+  final Color _textColor = const Color(0xFF0F172A); // Slate 900
+  final Color _textMutedColor = const Color(0xFF64748B); // Slate 500
 
   @override
   void initState() {
@@ -61,7 +68,7 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
       });
     } catch (e) {
       setState(() {
-        _error = "Failed to load levels: $e";
+        _error = "Failed to load levels: ${e.toString().split(']').last}";
         _loading = false;
       });
     }
@@ -69,8 +76,6 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
 
   bool _isLevelUnlocked(int index) {
     if (index == 0) return true; // First level is always unlocked
-
-    // Check if previous level has at least 1 star (completed)
     final previousLevel = _levels[index - 1];
     final previousStars = _levelStars[previousLevel['id']] ?? 0;
     return previousStars > 0;
@@ -87,16 +92,21 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
   void _openLevel(Map<String, dynamic> level, int index) async {
     if (!_isLevelUnlocked(index)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('🔒 Complete the previous level first!'),
-          backgroundColor: Colors.orange,
-          duration: Duration(seconds: 2),
+        SnackBar(
+          content: const Text(
+            '🔒 Complete the previous level first!',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          backgroundColor: Colors.orange.shade700,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          duration: const Duration(seconds: 2),
         ),
       );
       return;
     }
 
-    final result = await Navigator.push(
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => LevelPlayerScreen(
@@ -107,14 +117,13 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
           learningLanguage: widget.learningLanguage,
           appLanguage: widget.appLanguage,
           onLevelComplete: (int stars) async {
-            // Save stars when level is completed
             await _progressService.saveLevelStars(
                 widget.languageCode,
                 widget.lessonId,
                 level['id'],
                 stars
             );
-            _loadData(); // Refresh after completion
+            _loadData();
           },
         ),
       ),
@@ -122,15 +131,26 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
   }
 
   Widget _buildStarRating(int stars) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(3, (index) {
-        return Icon(
-          index < stars ? Icons.star : Icons.star_border,
-          color: Colors.amber,
-          size: 16,
-        );
-      }),
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.amber.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: Colors.amber.shade200),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: List.generate(3, (index) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 2),
+            child: Icon(
+              index < stars ? Icons.star_rounded : Icons.star_border_rounded,
+              color: Colors.amber.shade600,
+              size: 16,
+            ),
+          );
+        }),
+      ),
     );
   }
 
@@ -138,105 +158,128 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
+    // --- LOADING SCREEN ---
     if (_loading) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: Text(widget.lessonTitle, style: const TextStyle(color: Colors.white)),
-          backgroundColor: const Color(0xFF1A2A30),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
-          ),
+          title: Text(widget.lessonTitle, style: TextStyle(color: _textColor, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+          backgroundColor: _surfaceColor,
+          elevation: 0,
+          iconTheme: IconThemeData(color: _textColor),
+          centerTitle: true,
         ),
-        body: const Center(child: CircularProgressIndicator(color: Colors.orange)),
+        body: Center(child: CircularProgressIndicator(color: _primaryColor)),
       );
     }
 
+    // --- ERROR SCREEN ---
     if (_error != null) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: Text(widget.lessonTitle, style: const TextStyle(color: Colors.white)),
-          backgroundColor: const Color(0xFF1A2A30),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
-          ),
+          title: Text(widget.lessonTitle, style: TextStyle(color: _textColor, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+          backgroundColor: _surfaceColor,
+          elevation: 0,
+          iconTheme: IconThemeData(color: _textColor),
+          centerTitle: true,
         ),
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline, size: 60, color: Colors.red),
-              const SizedBox(height: 16),
-              Text(_error!, style: const TextStyle(color: Colors.white)),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                onPressed: _loadData,
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-                child: const Text('Retry'),
-              ),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error_outline_rounded, size: 72, color: Colors.red.shade400),
+                const SizedBox(height: 16),
+                Text(
+                  _error!,
+                  style: TextStyle(color: _textColor, fontSize: 16, fontWeight: FontWeight.w600),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton(
+                  onPressed: _loadData,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: _primaryColor,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                  ),
+                  child: const Text('Retry', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
+    // --- EMPTY SCREEN ---
     if (_levels.isEmpty) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: Text(widget.lessonTitle, style: const TextStyle(color: Colors.white)),
-          backgroundColor: const Color(0xFF1A2A30),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.pop(context),
-          ),
+          title: Text(widget.lessonTitle, style: TextStyle(color: _textColor, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+          backgroundColor: _surfaceColor,
+          elevation: 0,
+          iconTheme: IconThemeData(color: _textColor),
+          centerTitle: true,
         ),
         body: Center(
           child: Text(
             t?.noLevelsFound ?? 'No levels found',
-            style: const TextStyle(color: Colors.white),
+            style: TextStyle(color: _textMutedColor, fontSize: 16, fontWeight: FontWeight.w600),
           ),
         ),
       );
     }
 
+    // --- MAIN SCREEN ---
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0F0D),
+      backgroundColor: _backgroundColor,
       appBar: AppBar(
-        title: Text(widget.lessonTitle, style: const TextStyle(color: Colors.white)),
-        backgroundColor: const Color(0xFF1A2A30),
-        elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
+        title: Text(
+            widget.lessonTitle,
+            style: TextStyle(color: _textColor, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.5)
         ),
+        backgroundColor: _surfaceColor,
+        elevation: 0,
+        scrolledUnderElevation: 2,
+        shadowColor: Colors.black.withOpacity(0.1),
+        iconTheme: IconThemeData(color: _textColor),
+        centerTitle: true,
       ),
       body: Column(
         children: [
           // Progress Header
           Container(
-            margin: const EdgeInsets.all(16),
-            padding: const EdgeInsets.all(16),
+            margin: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.orange.shade800, Colors.orange.shade600],
-              ),
-              borderRadius: BorderRadius.circular(20),
+                gradient: LinearGradient(
+                  colors: [_primaryColor, const Color(0xFF047857)],
+                ),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: _primaryColor.withOpacity(0.3),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  )
+                ]
             ),
             child: Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(12),
+                    shape: BoxShape.circle,
                   ),
-                  child: const Icon(Icons.flag, color: Colors.white, size: 24),
+                  child: const Icon(Icons.flag_rounded, color: Colors.white, size: 28),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 20),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -245,16 +288,25 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
                         widget.lessonTitle,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.5,
                         ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(
-                        '${_levels.length} levels • ${_levels.where((l) => _isLevelCompleted(l['id'])).length} completed',
-                        style: TextStyle(
-                          color: Colors.white.withOpacity(0.8),
-                          fontSize: 12,
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          '${_levels.where((l) => _isLevelCompleted(l['id'])).length} of ${_levels.length} completed',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ],
@@ -263,10 +315,12 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
               ],
             ),
           ),
+
           // Levels List
           Expanded(
             child: ListView.builder(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
               itemCount: _levels.length,
               itemBuilder: (context, index) {
                 final level = _levels[index];
@@ -275,102 +329,108 @@ class _LevelSelectorScreenState extends State<LevelSelectorScreen> {
                 final stars = _getLevelStars(level['id']);
 
                 return Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  child: Material(
-                    color: isUnlocked
-                        ? (isCompleted ? const Color(0xFF1A2A30) : const Color(0xFF2A3A40))
-                        : const Color(0xFF1A1A1A),
-                    borderRadius: BorderRadius.circular(16),
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => _openLevel(level, index),
-                      child: Padding(
-                        padding: const EdgeInsets.all(16),
-                        child: Row(
-                          children: [
-                            // Level Number/Icon
-                            Container(
-                              width: 56,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                gradient: isUnlocked && !isCompleted
-                                    ? LinearGradient(
-                                  colors: [Colors.orange.shade800, Colors.orange.shade600],
-                                )
-                                    : null,
-                                color: isUnlocked
-                                    ? (isCompleted ? Colors.green.withOpacity(0.2) : Colors.orange.withOpacity(0.2))
-                                    : Colors.grey.withOpacity(0.1),
-                                shape: BoxShape.circle,
-                                border: isUnlocked && !isCompleted
-                                    ? Border.all(color: Colors.orange, width: 2)
-                                    : null,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: isUnlocked ? _surfaceColor : Colors.grey.shade100,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: isUnlocked && !isCompleted ? _primaryColor : Colors.transparent,
+                      width: 2,
+                    ),
+                    boxShadow: isUnlocked && !isCompleted ? [
+                      BoxShadow(color: _primaryColor.withOpacity(0.15), blurRadius: 12, offset: const Offset(0, 4))
+                    ] : [
+                      if (isCompleted)
+                        BoxShadow(color: Colors.black.withOpacity(0.03), blurRadius: 8, offset: const Offset(0, 4))
+                    ],
+                  ),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(20),
+                    onTap: () => _openLevel(level, index),
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: Row(
+                        children: [
+                          // Level Number/Icon
+                          Container(
+                            width: 56,
+                            height: 56,
+                            decoration: BoxDecoration(
+                              color: isUnlocked
+                                  ? (isCompleted ? Colors.green.shade50 : _primaryColor.withOpacity(0.1))
+                                  : Colors.grey.shade200,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Center(
+                              child: isCompleted
+                                  ? const Icon(Icons.check_rounded, color: Colors.green, size: 32)
+                                  : Text(
+                                '${level['order']}',
+                                style: TextStyle(
+                                  color: isUnlocked ? _primaryColor : Colors.grey.shade400,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w800,
+                                ),
                               ),
-                              child: Center(
-                                child: isCompleted
-                                    ? const Icon(Icons.check_circle, color: Colors.green, size: 32)
-                                    : Text(
-                                  '${level['order']}',
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+
+                          // Level Info
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  level['title'] ?? 'Level ${level['order']}',
                                   style: TextStyle(
-                                    color: isUnlocked ? Colors.orange : Colors.grey,
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
+                                    color: isUnlocked ? _textColor : _textMutedColor,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 16,
                                   ),
                                 ),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            // Level Info
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
+                                const SizedBox(height: 6),
+                                // Stars or Status
+                                if (isCompleted)
+                                  _buildStarRating(stars)
+                                else
                                   Text(
-                                    level['title'] ?? 'Level ${level['order']}',
+                                    isUnlocked ? '🎯 Ready to start' : '🔒 Locked',
                                     style: TextStyle(
-                                      color: isUnlocked ? Colors.white : Colors.grey,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16,
+                                      color: isUnlocked ? _primaryColor : Colors.grey.shade500,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w600,
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
-                                  // Stars or Status
-                                  if (isCompleted)
-                                    _buildStarRating(stars)
-                                  else
-                                    Text(
-                                      isUnlocked ? '🎯 Ready to start' : '🔒 Complete previous level first',
-                                      style: TextStyle(
-                                        color: isUnlocked ? Colors.orange.shade300 : Colors.grey.shade600,
-                                        fontSize: 12,
-                                      ),
-                                    ),
-                                ],
-                              ),
+                              ],
                             ),
-                            // Action Button
-                            if (isUnlocked && !isCompleted)
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.orange.withOpacity(0.2),
+                          ),
+
+                          // Action Button
+                          if (isUnlocked && !isCompleted)
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                  color: _primaryColor,
                                   shape: BoxShape.circle,
-                                ),
-                                child: const Icon(Icons.play_arrow, color: Colors.orange, size: 24),
+                                  boxShadow: [
+                                    BoxShadow(color: _primaryColor.withOpacity(0.4), blurRadius: 6, offset: const Offset(0, 2))
+                                  ]
                               ),
-                            if (isCompleted)
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.green.withOpacity(0.2),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(Icons.replay, color: Colors.green, size: 20),
+                              child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 24),
+                            ),
+                          if (isCompleted)
+                            Container(
+                              padding: const EdgeInsets.all(10),
+                              decoration: BoxDecoration(
+                                color: Colors.green.shade50,
+                                shape: BoxShape.circle,
                               ),
-                            if (!isUnlocked)
-                              const Icon(Icons.lock, color: Colors.grey, size: 24),
-                          ],
-                        ),
+                              child: Icon(Icons.replay_rounded, color: Colors.green.shade600, size: 20),
+                            ),
+                          if (!isUnlocked)
+                            Icon(Icons.lock_rounded, color: Colors.grey.shade400, size: 24),
+                        ],
                       ),
                     ),
                   ),

@@ -26,11 +26,17 @@ class ExerciseScreen extends StatefulWidget {
   State<ExerciseScreen> createState() => _ExerciseScreenState();
 }
 
-class _ExerciseScreenState extends State<ExerciseScreen>
-    with TickerProviderStateMixin {
+class _ExerciseScreenState extends State<ExerciseScreen> with TickerProviderStateMixin {
   final WordService _wordService = WordService();
   final FlutterTts _flutterTts = FlutterTts();
   final AudioPlayer _audioPlayer = AudioPlayer();
+
+  // Modern Color Theme
+  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
+  final Color _backgroundColor = const Color(0xFFF8FAFC); // Slate 50
+  final Color _surfaceColor = Colors.white;
+  final Color _textColor = const Color(0xFF0F172A); // Slate 900
+  final Color _textMutedColor = const Color(0xFF64748B); // Slate 500
 
   String _wordText = "";
   String _transliteration = "";
@@ -91,7 +97,6 @@ class _ExerciseScreenState extends State<ExerciseScreen>
     await _flutterTts.setSpeechRate(0.45);
     await _flutterTts.setPitch(1.0);
 
-    // Only set language for non-Marathi languages (flutter_tts handles them)
     if (widget.languageCode != 'mr') {
       await _setTtsLanguage();
     }
@@ -116,17 +121,15 @@ class _ExerciseScreenState extends State<ExerciseScreen>
       'bn': 'bn-IN',
       'gu': 'gu-IN',
       'pa': 'pa-IN',
-      'or': 'or-IN',  // Odia works with flutter_tts
+      'or': 'or-IN',
       'en': 'en-US',
     };
     final ttsLang = ttsLanguages[widget.languageCode] ?? 'en-US';
     await _flutterTts.setLanguage(ttsLang);
-    print("✅ TTS language set to: $ttsLang for ${widget.languageCode}");
   }
 
   Future<void> _speakWord(String word) async {
     if (_isSpeaking) {
-      // Stop any ongoing speech
       if (widget.languageCode == 'mr') {
         await _audioPlayer.stop();
       } else {
@@ -138,37 +141,27 @@ class _ExerciseScreenState extends State<ExerciseScreen>
 
     setState(() => _isSpeaking = true);
 
-    // 🎯 MARATHI: Use Google TTS
     if (widget.languageCode == 'mr') {
       try {
         final url = _getGoogleTtsUrl(word);
-        print("🎤 Marathi Google TTS: $word");
-
         await _audioPlayer.play(UrlSource(url));
 
-        // Reset speaking flag when audio completes
         _audioPlayer.onPlayerComplete.listen((event) {
           if (mounted) setState(() => _isSpeaking = false);
         });
 
-        // Fallback: auto-reset after 3 seconds
         Future.delayed(const Duration(seconds: 3), () {
           if (mounted && _isSpeaking) {
             setState(() => _isSpeaking = false);
           }
         });
-
       } catch (e) {
-        print("❌ Google TTS Exception: $e");
         if (mounted) setState(() => _isSpeaking = false);
       }
-    }
-    // 🎯 ALL OTHER LANGUAGES: Use flutter_tts
-    else {
+    } else {
       String textToSpeak = widget.languageCode == 'en' ? word : word;
       await _flutterTts.speak(textToSpeak);
 
-      // Reset speaking flag after audio completes
       _flutterTts.setCompletionHandler(() {
         if (mounted) setState(() => _isSpeaking = false);
       });
@@ -250,9 +243,7 @@ class _ExerciseScreenState extends State<ExerciseScreen>
       allMeanings.add(sentence['meaning']!);
     }
 
-    final others = allMeanings
-        .where((m) => m != correctMeaning)
-        .toList();
+    final others = allMeanings.where((m) => m != correctMeaning).toList();
 
     others.shuffle();
     _quizOptions = [correctMeaning, ...others.take(3)];
@@ -297,12 +288,7 @@ class _ExerciseScreenState extends State<ExerciseScreen>
     final sentenceId = widget.exercise['sentenceId'];
     final exerciseType = widget.exercise['type'];
 
-    if (exerciseType == 'learn_sentence' && sentenceId != null && sentenceId.isNotEmpty) {
-      await _loadSentenceData(sentenceId, exerciseType);
-      return;
-    }
-
-    if (exerciseType == 'quiz' && sentenceId != null && sentenceId.isNotEmpty) {
+    if ((exerciseType == 'learn_sentence' || exerciseType == 'quiz') && sentenceId != null && sentenceId.isNotEmpty) {
       await _loadSentenceData(sentenceId, exerciseType);
       return;
     }
@@ -331,15 +317,8 @@ class _ExerciseScreenState extends State<ExerciseScreen>
         return;
       }
 
-      var learningTranslation = word.translations[widget.languageCode];
-      if (learningTranslation == null) {
-        learningTranslation = word.translations['en'];
-      }
-
-      var appTranslation = word.translations[widget.appLanguage];
-      if (appTranslation == null) {
-        appTranslation = word.translations['en'];
-      }
+      var learningTranslation = word.translations[widget.languageCode] ?? word.translations['en'];
+      var appTranslation = word.translations[widget.appLanguage] ?? word.translations['en'];
 
       if (mounted) {
         setState(() {
@@ -362,7 +341,6 @@ class _ExerciseScreenState extends State<ExerciseScreen>
       }
 
     } catch (e) {
-      print("❌ Error loading word: $e");
       if (mounted) {
         setState(() {
           _errorMessage = "Error loading word";
@@ -384,15 +362,8 @@ class _ExerciseScreenState extends State<ExerciseScreen>
         return;
       }
 
-      var learningTranslation = sentence.translations[widget.languageCode];
-      if (learningTranslation == null) {
-        learningTranslation = sentence.translations['en'];
-      }
-
-      var appTranslation = sentence.translations[widget.appLanguage];
-      if (appTranslation == null) {
-        appTranslation = sentence.translations['en'];
-      }
+      var learningTranslation = sentence.translations[widget.languageCode] ?? sentence.translations['en'];
+      var appTranslation = sentence.translations[widget.appLanguage] ?? sentence.translations['en'];
 
       if (mounted) {
         setState(() {
@@ -415,7 +386,6 @@ class _ExerciseScreenState extends State<ExerciseScreen>
       }
 
     } catch (e) {
-      print("❌ Error loading sentence: $e");
       if (mounted) {
         setState(() {
           _errorMessage = "Error loading sentence";
@@ -449,27 +419,32 @@ class _ExerciseScreenState extends State<ExerciseScreen>
     final exerciseType = widget.exercise['type'];
 
     if (_loading) {
-      return const Scaffold(
-        backgroundColor: Color(0xFF0A0F0D),
-        body: Center(child: CircularProgressIndicator(color: Colors.orange)),
+      return Scaffold(
+        backgroundColor: _backgroundColor,
+        body: Center(child: CircularProgressIndicator(color: _primaryColor)),
       );
     }
 
     if (_errorMessage.isNotEmpty) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         body: Center(
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.error_outline, size: 60, color: Colors.red),
+              Icon(Icons.error_outline_rounded, size: 64, color: Colors.red.shade400),
               const SizedBox(height: 20),
-              Text(_errorMessage, style: const TextStyle(color: Colors.white)),
-              const SizedBox(height: 20),
+              Text(_errorMessage, style: TextStyle(color: _textColor, fontSize: 16, fontWeight: FontWeight.w600)),
+              const SizedBox(height: 24),
               ElevatedButton(
                 onPressed: _loadWordData,
-                style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
-                child: Text(t?.retry ?? 'Retry'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _primaryColor,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
+                ),
+                child: Text(t?.retry ?? 'Retry', style: const TextStyle(fontWeight: FontWeight.bold)),
               ),
             ],
           ),
@@ -487,33 +462,34 @@ class _ExerciseScreenState extends State<ExerciseScreen>
   Widget _buildLearnScreen(AppLocalizations? t) {
     final wordId = widget.exercise['wordId'];
     final sentenceId = widget.exercise['sentenceId'];
-
     final isSentence = sentenceId != null && sentenceId.isNotEmpty;
     final idToUse = isSentence ? sentenceId! : wordId!;
-
     final noImageWords = ['i', 'am', 'and', 'I', 'are', 'you', 'or'];
     final hasImage = !isSentence && !noImageWords.contains(idToUse);
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0F0D),
+      backgroundColor: _backgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: 20),
-
+                // Image Card
                 if (hasImage)
                   GestureDetector(
                     onTap: () => _speakWord(_wordText),
                     child: Container(
-                      width: 180,
-                      height: 180,
+                      width: 200,
+                      height: 200,
                       decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.1),
+                        color: _surfaceColor,
                         shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 24, offset: const Offset(0, 12))
+                        ],
                       ),
                       child: Stack(
                         alignment: Alignment.bottomRight,
@@ -521,117 +497,129 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                           ClipOval(
                             child: Image.asset(
                               'assets/images/$idToUse.png',
-                              width: 160,
-                              height: 160,
+                              width: 200,
+                              height: 200,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) => Icon(
-                                Icons.image_not_supported,
+                                Icons.image_not_supported_rounded,
                                 size: 80,
-                                color: Colors.grey,
+                                color: Colors.grey.shade300,
                               ),
                             ),
                           ),
                           Container(
                             margin: const EdgeInsets.all(8),
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.orange,
+                              color: _primaryColor,
                               shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(color: _primaryColor.withOpacity(0.4), blurRadius: 8, offset: const Offset(0, 4))
+                              ],
                             ),
-                            child: const Icon(Icons.volume_up, size: 20, color: Colors.white),
+                            child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.white),
                           ),
                         ],
                       ),
                     ),
                   ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 40),
 
+                // Main Text
                 Text(
                   _wordText,
-                  style: const TextStyle(
-                    fontSize: 36,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                  style: TextStyle(
+                    fontSize: 42,
+                    fontWeight: FontWeight.w800,
+                    color: _textColor,
+                    letterSpacing: -0.5,
                   ),
                   textAlign: TextAlign.center,
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
 
+                // Transliteration
                 if (_transliteration.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.orange.withOpacity(0.15),
+                      color: _primaryColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       _transliteration,
                       style: TextStyle(
                         fontSize: 16,
-                        color: Colors.orange.shade300,
-                        fontStyle: FontStyle.italic,
+                        color: _primaryColor,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
+                // Meaning translated to App Language
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade800,
-                    borderRadius: BorderRadius.circular(30),
+                    color: _surfaceColor,
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(color: Colors.grey.shade200, width: 2),
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withOpacity(0.02), blurRadius: 8, offset: const Offset(0, 4))
+                    ],
                   ),
                   child: Text(
                     _meaningInAppLanguage,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      color: Colors.white70,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: _textMutedColor,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+
+                const SizedBox(height: 40),
+
+                // Main Audio Button
+                GestureDetector(
+                  onTap: _isSpeaking ? _stopSpeaking : () => _speakWord(_wordText),
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: _primaryColor.withOpacity(0.1),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      _isSpeaking ? Icons.stop_rounded : Icons.volume_up_rounded,
+                      color: _primaryColor,
+                      size: 36,
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 30),
+                const SizedBox(height: 40),
 
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    GestureDetector(
-                      onTap: _isSpeaking ? _stopSpeaking : () => _speakWord(_wordText),
-                      child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.2),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          _isSpeaking ? Icons.stop : Icons.volume_up,
-                          color: Colors.orange,
-                          size: 28,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 20),
-
+                // Next Button
                 SizedBox(
                   width: double.infinity,
-                  height: 50,
+                  height: 60,
                   child: ElevatedButton(
                     onPressed: _nextExercise,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.orange,
+                      backgroundColor: _primaryColor,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(30),
+                        borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                     child: Text(
                       t?.next ?? 'Next',
-                      style: const TextStyle(fontSize: 16, color: Colors.white),
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                     ),
                   ),
                 ),
@@ -664,11 +652,14 @@ class _ExerciseScreenState extends State<ExerciseScreen>
               return GestureDetector(
                 onTap: () => _speakWord(_wordText),
                 child: Container(
-                  width: 140,
-                  height: 140,
+                  width: 160,
+                  height: 160,
                   decoration: BoxDecoration(
-                    color: Colors.orange.withOpacity(0.1),
+                    color: _surfaceColor,
                     shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, 8))
+                    ],
                   ),
                   child: Stack(
                     alignment: Alignment.bottomRight,
@@ -676,24 +667,27 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                       ClipOval(
                         child: Image.asset(
                           'assets/images/${images[0]}',
-                          width: 130,
-                          height: 130,
+                          width: 160,
+                          height: 160,
                           fit: BoxFit.cover,
                           errorBuilder: (context, error, stackTrace) => Icon(
-                            Icons.image_not_supported,
-                            size: 70,
-                            color: Colors.grey,
+                            Icons.image_not_supported_rounded,
+                            size: 60,
+                            color: Colors.grey.shade300,
                           ),
                         ),
                       ),
                       Container(
                         margin: const EdgeInsets.all(4),
-                        padding: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.orange,
+                          color: _primaryColor,
                           shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(color: _primaryColor.withOpacity(0.4), blurRadius: 6, offset: const Offset(0, 2))
+                          ],
                         ),
-                        child: const Icon(Icons.volume_up, size: 16, color: Colors.white),
+                        child: const Icon(Icons.volume_up_rounded, size: 20, color: Colors.white),
                       ),
                     ],
                   ),
@@ -708,12 +702,15 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                       return GestureDetector(
                         onTap: () => _speakWord(_wordText),
                         child: Container(
-                          margin: const EdgeInsets.symmetric(horizontal: 8),
-                          width: 100,
-                          height: 100,
+                          margin: const EdgeInsets.symmetric(horizontal: 10),
+                          width: 120,
+                          height: 120,
                           decoration: BoxDecoration(
-                            color: Colors.orange.withOpacity(0.1),
+                            color: _surfaceColor,
                             shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 16, offset: const Offset(0, 6))
+                            ],
                           ),
                           child: Stack(
                             alignment: Alignment.bottomRight,
@@ -721,24 +718,24 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                               ClipOval(
                                 child: Image.asset(
                                   'assets/images/$img',
-                                  width: 90,
-                                  height: 90,
+                                  width: 120,
+                                  height: 120,
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) => Icon(
-                                    Icons.image_not_supported,
-                                    size: 50,
-                                    color: Colors.grey,
+                                    Icons.image_not_supported_rounded,
+                                    size: 40,
+                                    color: Colors.grey.shade300,
                                   ),
                                 ),
                               ),
                               Container(
-                                margin: const EdgeInsets.all(4),
-                                padding: const EdgeInsets.all(4),
+                                margin: const EdgeInsets.all(2),
+                                padding: const EdgeInsets.all(8),
                                 decoration: BoxDecoration(
-                                  color: Colors.orange,
+                                  color: _primaryColor,
                                   shape: BoxShape.circle,
                                 ),
-                                child: const Icon(Icons.volume_up, size: 12, color: Colors.white),
+                                child: const Icon(Icons.volume_up_rounded, size: 16, color: Colors.white),
                               ),
                             ],
                           ),
@@ -746,15 +743,16 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                       );
                     }).toList(),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 24),
                   GestureDetector(
                     onTap: () => _speakWord(_wordText),
                     child: Text(
                       _wordText,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.orange,
+                      style: TextStyle(
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
+                        color: _textColor,
+                        letterSpacing: -0.5,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -765,9 +763,9 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                       child: Text(
                         _transliteration,
                         style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.orange.shade300,
-                          fontStyle: FontStyle.italic,
+                          fontSize: 14,
+                          color: _primaryColor,
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ),
@@ -789,11 +787,14 @@ class _ExerciseScreenState extends State<ExerciseScreen>
     return GestureDetector(
       onTap: () => _speakWord(_wordText),
       child: Container(
-        width: 140,
-        height: 140,
+        width: 160,
+        height: 160,
         decoration: BoxDecoration(
-          color: Colors.orange.withOpacity(0.1),
+          color: _surfaceColor,
           shape: BoxShape.circle,
+          boxShadow: [
+            BoxShadow(color: Colors.black.withOpacity(0.08), blurRadius: 20, offset: const Offset(0, 8))
+          ],
         ),
         child: Stack(
           alignment: Alignment.bottomRight,
@@ -801,24 +802,27 @@ class _ExerciseScreenState extends State<ExerciseScreen>
             ClipOval(
               child: Image.asset(
                 imagePath,
-                width: 130,
-                height: 130,
+                width: 160,
+                height: 160,
                 fit: BoxFit.cover,
                 errorBuilder: (context, error, stackTrace) => Icon(
-                  Icons.image_not_supported,
-                  size: 70,
-                  color: Colors.grey,
+                  Icons.image_not_supported_rounded,
+                  size: 60,
+                  color: Colors.grey.shade300,
                 ),
               ),
             ),
             Container(
               margin: const EdgeInsets.all(4),
-              padding: const EdgeInsets.all(6),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.orange,
+                color: _primaryColor,
                 shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(color: _primaryColor.withOpacity(0.4), blurRadius: 6, offset: const Offset(0, 2))
+                ],
               ),
-              child: const Icon(Icons.volume_up, size: 16, color: Colors.white),
+              child: const Icon(Icons.volume_up_rounded, size: 20, color: Colors.white),
             ),
           ],
         ),
@@ -828,33 +832,33 @@ class _ExerciseScreenState extends State<ExerciseScreen>
 
   Widget _buildQuizScreen(AppLocalizations? t) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0F0D),
+      backgroundColor: _backgroundColor,
       body: SafeArea(
         child: SingleChildScrollView(
+          physics: const BouncingScrollPhysics(),
           child: Padding(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SizedBox(height: 20),
-
+                // Top Badges
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.orange.withOpacity(0.2),
+                        color: _primaryColor.withOpacity(0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          const Icon(Icons.quiz, color: Colors.orange, size: 18),
-                          const SizedBox(width: 6),
+                          Icon(Icons.quiz_rounded, color: _primaryColor, size: 18),
+                          const SizedBox(width: 8),
                           Text(
                             t?.quiz?.toUpperCase() ?? 'QUIZ',
-                            style: const TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold),
+                            style: TextStyle(color: _primaryColor, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5),
                           ),
                         ],
                       ),
@@ -863,14 +867,14 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                     GestureDetector(
                       onTap: () => _speakWord(_wordText),
                       child: Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.orange.withOpacity(0.2),
+                          color: _primaryColor.withOpacity(0.1),
                           shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          _isSpeaking ? Icons.stop : Icons.volume_up,
-                          color: Colors.orange,
+                          _isSpeaking ? Icons.stop_rounded : Icons.volume_up_rounded,
+                          color: _primaryColor,
                           size: 20,
                         ),
                       ),
@@ -878,143 +882,159 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                   ],
                 ),
 
-                const SizedBox(height: 20),
+                const SizedBox(height: 32),
 
                 _buildQuestionImages(),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
 
                 if (_transliteration.isNotEmpty)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    margin: const EdgeInsets.only(bottom: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                    margin: const EdgeInsets.only(bottom: 12),
                     decoration: BoxDecoration(
-                      color: Colors.orange.withOpacity(0.15),
+                      color: _primaryColor.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
                       _transliteration,
                       style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.orange.shade300,
-                        fontStyle: FontStyle.italic,
+                        fontSize: 16,
+                        color: _primaryColor,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
 
-                const SizedBox(height: 8),
-
                 Text(
                   t?.whatIsThis ?? 'What does this mean?',
-                  style: const TextStyle(fontSize: 16, color: Colors.white70),
+                  style: TextStyle(fontSize: 18, color: _textColor, fontWeight: FontWeight.w700),
                 ),
 
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
 
                 if (_quizOptions.isEmpty)
-                  const Center(
-                    child: Text(
-                      'Loading options...',
-                      style: TextStyle(color: Colors.white70),
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.all(32),
+                    child: CircularProgressIndicator(color: _primaryColor),
                   )
                 else
-                  ..._quizOptions.asMap().entries.map((entry) {
-                    final index = entry.key;
-                    final option = entry.value;
+                  ..._quizOptions.map((option) {
                     bool isSelected = _selectedAnswer == option;
                     bool isCorrectOption = option == _correctAnswer;
 
+                    Color bgColor = _surfaceColor;
+                    Color borderColor = Colors.grey.shade300;
+                    Color fontColor = _textColor;
+
+                    if (_showResult && isSelected) {
+                      bgColor = isCorrectOption ? Colors.green.shade600 : Colors.red.shade500;
+                      borderColor = isCorrectOption ? Colors.green.shade600 : Colors.red.shade500;
+                      fontColor = Colors.white;
+                    } else if (_showResult && isCorrectOption) {
+                      // Highlight the correct answer if the user got it wrong
+                      borderColor = Colors.green.shade500;
+                      fontColor = Colors.green.shade700;
+                    }
+
                     return AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.only(bottom: 10),
+                      margin: const EdgeInsets.only(bottom: 12),
                       transform: Matrix4.translationValues(
                         _showResult && isSelected && !_isCorrect ? _shakeAnimation.value : 0,
                         0,
                         0,
                       ),
-                      child: ElevatedButton(
-                        onPressed: _showResult || isSelected
-                            ? null
-                            : () => _checkAnswer(option),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: _showResult && isSelected
-                              ? (isCorrectOption ? Colors.green : Colors.red)
-                              : const Color(0xFF1A2A30),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(
-                              color: _showResult && isSelected
-                                  ? (isCorrectOption ? Colors.green : Colors.red)
-                                  : Colors.grey.shade800,
-                              width: 1,
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 64,
+                        child: ElevatedButton(
+                          onPressed: _showResult || isSelected
+                              ? null
+                              : () => _checkAnswer(option),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: bgColor,
+                            foregroundColor: fontColor,
+                            elevation: 0,
+                            shadowColor: Colors.black.withOpacity(0.1),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                              side: BorderSide(color: borderColor, width: 2),
                             ),
+                            disabledBackgroundColor: bgColor, // Keep color when disabled (showing result)
+                            disabledForegroundColor: fontColor,
                           ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              option,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 14,
-                              ),
-                            ),
-                            if (_showResult && isSelected)
-                              Padding(
-                                padding: const EdgeInsets.only(left: 8),
-                                child: Icon(
-                                  isCorrectOption ? Icons.check_circle : Icons.cancel,
-                                  color: Colors.white,
-                                  size: 18,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                option,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
-                          ],
+                              if (_showResult && isSelected)
+                                Padding(
+                                  padding: const EdgeInsets.only(left: 12),
+                                  child: Icon(
+                                    isCorrectOption ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     );
-                  }),
+                  }).toList(),
 
                 if (_showResult && !_isCorrect)
                   Container(
-                    margin: const EdgeInsets.only(top: 16),
-                    padding: const EdgeInsets.all(12),
+                    margin: const EdgeInsets.only(top: 24),
+                    padding: const EdgeInsets.all(20),
                     decoration: BoxDecoration(
-                      color: Colors.red.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.red),
+                      color: Colors.red.shade50,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: Colors.red.shade200, width: 2),
                     ),
                     child: Column(
                       children: [
                         Row(
                           children: [
-                            const Icon(Icons.cancel, color: Colors.red, size: 20),
-                            const SizedBox(width: 10),
+                            Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(color: Colors.red.shade100, shape: BoxShape.circle),
+                              child: Icon(Icons.cancel_rounded, color: Colors.red.shade700, size: 24),
+                            ),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                '❌ ${t?.wrongAnswerSimple ?? 'Wrong!'} ${t?.correctAnswerIs ?? 'The correct answer is'} "$_correctAnswer"',
-                                style: const TextStyle(color: Colors.white, fontSize: 13),
+                                '${t?.wrongAnswerSimple ?? 'Incorrect.'} ${t?.correctAnswerIs ?? 'The correct answer is'} "$_correctAnswer"',
+                                style: TextStyle(color: Colors.red.shade800, fontSize: 15, fontWeight: FontWeight.bold, height: 1.4),
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 20),
                         SizedBox(
                           width: double.infinity,
+                          height: 52,
                           child: ElevatedButton(
                             onPressed: _resetQuiz,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.orange,
-                              minimumSize: const Size(double.infinity, 40),
+                              backgroundColor: Colors.white,
+                              foregroundColor: Colors.red.shade700,
+                              elevation: 0,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(16),
+                                side: BorderSide(color: Colors.red.shade200, width: 2),
                               ),
                             ),
                             child: Text(
                               t?.tryAgain ?? 'Try Again',
-                              style: const TextStyle(fontSize: 14, color: Colors.white),
+                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                             ),
                           ),
                         ),
@@ -1026,42 +1046,48 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                   ScaleTransition(
                     scale: _celebrationAnimation,
                     child: Container(
-                      margin: const EdgeInsets.only(top: 16),
-                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.only(top: 24),
+                      padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
-                        color: Colors.green.withOpacity(0.2),
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.green),
+                        color: Colors.green.shade50,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: Colors.green.shade200, width: 2),
                       ),
                       child: Column(
                         children: [
                           Row(
                             children: [
-                              const Icon(Icons.check_circle, color: Colors.green, size: 20),
-                              const SizedBox(width: 10),
-                              const Expanded(
+                              Container(
+                                padding: const EdgeInsets.all(6),
+                                decoration: BoxDecoration(color: Colors.green.shade100, shape: BoxShape.circle),
+                                child: Icon(Icons.check_circle_rounded, color: Colors.green.shade700, size: 24),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
                                 child: Text(
                                   '🎉 Correct! Well done!',
-                                  style: TextStyle(color: Colors.white, fontSize: 13),
+                                  style: TextStyle(color: Colors.green.shade800, fontSize: 16, fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ],
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 20),
                           SizedBox(
                             width: double.infinity,
+                            height: 52,
                             child: ElevatedButton(
                               onPressed: _nextExercise,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.orange,
-                                minimumSize: const Size(double.infinity, 40),
+                                backgroundColor: _primaryColor,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
                               child: Text(
                                 t?.next ?? 'Next',
-                                style: const TextStyle(fontSize: 14, color: Colors.white),
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 0.5),
                               ),
                             ),
                           ),
@@ -1069,8 +1095,6 @@ class _ExerciseScreenState extends State<ExerciseScreen>
                       ),
                     ),
                   ),
-
-                const SizedBox(height: 20),
               ],
             ),
           ),
