@@ -14,7 +14,7 @@ class LevelPlayerScreen extends StatefulWidget {
   final String languageCode;
   final String learningLanguage;
   final String appLanguage;
-  final Function(int stars) onLevelComplete;  // Changed to pass stars
+  final Function(int stars) onLevelComplete;
 
   const LevelPlayerScreen({
     super.key,
@@ -35,6 +35,13 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
   final LessonService _service = LessonService();
   final ProgressService _progressService = ProgressService();
 
+  // Modern Color Theme
+  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
+  final Color _backgroundColor = const Color(0xFFF8FAFC); // Slate 50
+  final Color _surfaceColor = Colors.white;
+  final Color _textColor = const Color(0xFF0F172A); // Slate 900
+  final Color _textMutedColor = const Color(0xFF64748B); // Slate 500
+
   List<Map<String, dynamic>> _exercises = [];
   bool _loading = true;
   int _currentExerciseIndex = 0;
@@ -43,7 +50,7 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
 
   int _remainingHearts = 5;
   int _totalAttempts = 0;
-  int _mistakesCount = 0;  // Track number of mistakes
+  int _mistakesCount = 0;
 
   final AudioPlayer _correctSoundPlayer = AudioPlayer();
   final AudioPlayer _wrongSoundPlayer = AudioPlayer();
@@ -115,14 +122,10 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
     });
 
     try {
-      print("🔄 Loading exercises for: ${widget.lessonId} / ${widget.levelId}");
-
       final exercises = await _service.getExercisesForLevel(
           widget.lessonId,
           widget.levelId
       );
-
-      print("📚 Exercises loaded: ${exercises.length}");
 
       exercises.sort((a, b) => (a['order'] ?? 0).compareTo(b['order'] ?? 0));
 
@@ -136,35 +139,23 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
       });
 
       if (exercises.isEmpty) {
-        print("⚠️ No exercises found for level: ${widget.levelId}");
         setState(() {
           _error = "No exercises found for this level";
           _loading = false;
         });
       }
     } catch (e) {
-      print("❌ Error loading exercises: $e");
       setState(() {
-        _error = "Failed to load exercises: $e";
+        _error = "Failed to load exercises: ${e.toString().split(']').last}";
         _loading = false;
       });
     }
   }
 
   int _calculateStars() {
-    // Calculate stars based on performance
-    // 3 stars: 0 mistakes, all correct on first try
-    // 2 stars: 1-2 mistakes
-    // 1 star: 3+ mistakes but passed
-    // 0 stars: not completed (should not happen here)
-
-    if (_mistakesCount == 0) {
-      return 3;
-    } else if (_mistakesCount <= 2) {
-      return 2;
-    } else {
-      return 1;
-    }
+    if (_mistakesCount == 0) return 3;
+    if (_mistakesCount <= 2) return 2;
+    return 1;
   }
 
   Future<void> _onCorrectAnswer() async {
@@ -175,7 +166,7 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
   Future<void> _onWrongAnswer() async {
     await _playWrongSound();
     _totalAttempts++;
-    _mistakesCount++;  // Increment mistakes count
+    _mistakesCount++;
 
     final used = await _progressService.useHeart(widget.languageCode);
     await _loadHearts();
@@ -192,20 +183,20 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2A30),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('No Hearts Left!', style: TextStyle(color: Colors.white)),
-        content: const Text(
-          'You have run out of hearts. Come back later when hearts refill!',
-          style: TextStyle(color: Colors.white70),
+        backgroundColor: _surfaceColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        title: Text('No Hearts Left!', style: TextStyle(color: _textColor, fontWeight: FontWeight.bold)),
+        content: Text(
+          'You have run out of hearts. Come back later when your hearts refill!',
+          style: TextStyle(color: _textMutedColor, fontSize: 15),
         ),
         actions: [
           TextButton(
             onPressed: () {
-              Navigator.pop(context);
-              Navigator.pop(context);
+              Navigator.pop(context); // Close dialog
+              Navigator.pop(context); // Exit level
             },
-            child: const Text('Exit', style: TextStyle(color: Colors.orange)),
+            child: const Text('Exit', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 16)),
           ),
         ],
       ),
@@ -218,9 +209,6 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
         _currentExerciseIndex++;
       });
     } else {
-      // Calculate stars based on performance
-      final starsEarned = _calculateStars();
-
       await _progressService.addXP(widget.languageCode, 20);
       await _progressService.completeLevel(
           widget.languageCode,
@@ -237,7 +225,7 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
 
   void _completeLevel() {
     final starsEarned = _calculateStars();
-    widget.onLevelComplete(starsEarned);  // Pass stars back to lessons page
+    widget.onLevelComplete(starsEarned);
     Navigator.pop(context);
   }
 
@@ -263,7 +251,6 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
     final starText = starsEarned == 3 ? 'Perfect! 🌟🌟🌟' :
     starsEarned == 2 ? 'Good job! 🌟🌟' : 'Well done! 🌟';
 
-    final t = AppLocalizations.of(context);
     switch (widget.appLanguage) {
       case 'mr': return 'तुम्ही स्तर यशस्वीरित्या पूर्ण केला! $starText 🎉';
       case 'hi': return 'आपने स्तर सफलतापूर्वक पूरा कर लिया! $starText 🎉';
@@ -292,7 +279,7 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
       case 'gu': return 'આગલા સ્તર પર જાઓ';
       case 'pa': return 'ਅਗਲੇ ਪੱਧਰ ਤੇ ਜਾਓ';
       case 'or': return 'ପରବର୍ତ୍ତୀ ସ୍ତରକୁ ଯାଆନ୍ତୁ';
-      default: return t?.goToNextLevel ?? 'Go to Next Level';
+      default: return t?.goToNextLevel ?? 'Continue';
     }
   }
 
@@ -307,63 +294,133 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
 
+    // --- COMPLETION SCREEN ---
     if (_showCompletionScreen) {
       final starsEarned = _calculateStars();
 
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
+                // Trophy/Award Icon
                 Container(
-                  width: 120,
-                  height: 120,
+                  width: 140,
+                  height: 140,
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.2),
-                    shape: BoxShape.circle,
+                      color: Colors.amber.withOpacity(0.15),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(color: Colors.amber.withOpacity(0.2), blurRadius: 24, offset: const Offset(0, 8)),
+                      ]
                   ),
-                  child: const Icon(Icons.emoji_events, size: 70, color: Colors.amber),
+                  child: const Center(child: Icon(Icons.emoji_events_rounded, size: 80, color: Colors.amber)),
                 ),
-                const SizedBox(height: 30),
-                Text(_getCompletionTitle(), style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white), textAlign: TextAlign.center),
+                const SizedBox(height: 32),
+
+                Text(
+                    _getCompletionTitle(),
+                    style: TextStyle(fontSize: 32, fontWeight: FontWeight.w800, color: _textColor, letterSpacing: -0.5),
+                    textAlign: TextAlign.center
+                ),
                 const SizedBox(height: 16),
-                // Stars earned display
+
+                // Stars display
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: List.generate(3, (index) {
-                    return Icon(
-                      index < starsEarned ? Icons.star : Icons.star_border,
-                      color: Colors.amber,
-                      size: 40,
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Icon(
+                        index < starsEarned ? Icons.star_rounded : Icons.star_outline_rounded,
+                        color: Colors.amber,
+                        size: 48,
+                      ),
                     );
                   }),
                 ),
                 const SizedBox(height: 16),
-                Text(_getCompletionMessage(), style: const TextStyle(fontSize: 18, color: Colors.white70), textAlign: TextAlign.center),
+
+                Text(
+                    _getCompletionMessage(),
+                    style: TextStyle(fontSize: 16, color: _textMutedColor, fontWeight: FontWeight.w500, height: 1.4),
+                    textAlign: TextAlign.center
+                ),
                 const SizedBox(height: 40),
+
+                // Stats Card
                 Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(color: const Color(0xFF1A2A30), borderRadius: BorderRadius.circular(20), border: Border.all(color: Colors.orange.withOpacity(0.3))),
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                      color: _surfaceColor,
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: Colors.grey.shade200, width: 2),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 16, offset: const Offset(0, 8))
+                      ]
+                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      Column(children: [const Icon(Icons.school, color: Colors.orange, size: 30), const SizedBox(height: 8), Text('${_exercises.length}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)), Text(t?.exercises ?? 'Exercises', style: TextStyle(color: Colors.grey.shade400, fontSize: 12))]),
-                      Column(children: [const Icon(Icons.star, color: Colors.amber, size: 30), const SizedBox(height: 8), Text('$starsEarned', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)), Text('Stars', style: TextStyle(color: Colors.grey.shade400, fontSize: 12))]),
-                      Column(children: [const Icon(Icons.emoji_events, color: Colors.orange, size: 30), const SizedBox(height: 8), Text('${(_exercises.length * 5) + 20}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)), Text(t?.xpEarned ?? 'XP Earned', style: TextStyle(color: Colors.grey.shade400, fontSize: 12))]),
+                      Column(
+                          children: [
+                            Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(color: _primaryColor.withOpacity(0.1), shape: BoxShape.circle),
+                                child: Icon(Icons.school_rounded, color: _primaryColor, size: 28)
+                            ),
+                            const SizedBox(height: 12),
+                            Text('${_exercises.length}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _textColor)),
+                            Text(t?.exercises ?? 'Exercises', style: TextStyle(color: _textMutedColor, fontSize: 13, fontWeight: FontWeight.w600))
+                          ]
+                      ),
+                      Column(
+                          children: [
+                            Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(color: Colors.amber.withOpacity(0.15), shape: BoxShape.circle),
+                                child: const Icon(Icons.star_rounded, color: Colors.amber, size: 28)
+                            ),
+                            const SizedBox(height: 12),
+                            Text('$starsEarned', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _textColor)),
+                            Text('Stars', style: TextStyle(color: _textMutedColor, fontSize: 13, fontWeight: FontWeight.w600))
+                          ]
+                      ),
+                      Column(
+                          children: [
+                            Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(color: Colors.blue.withOpacity(0.1), shape: BoxShape.circle),
+                                child: Icon(Icons.bolt_rounded, color: Colors.blue.shade600, size: 28)
+                            ),
+                            const SizedBox(height: 12),
+                            Text('${(_exercises.length * 5) + 20}', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: _textColor)),
+                            Text(t?.xpEarned ?? 'XP Earned', style: TextStyle(color: _textMutedColor, fontSize: 13, fontWeight: FontWeight.w600))
+                          ]
+                      ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 48),
+
                 SizedBox(
                   width: double.infinity,
-                  height: 55,
+                  height: 60,
                   child: ElevatedButton(
                     onPressed: _completeLevel,
-                    style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30))),
-                    child: Text(_getContinueButtonText(), style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: _primaryColor,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))
+                    ),
+                    child: Text(
+                        _getContinueButtonText(),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, letterSpacing: 0.5)
+                    ),
                   ),
                 ),
               ],
@@ -373,53 +430,90 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
       );
     }
 
+    // --- LOADING SCREEN ---
     if (_loading) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: Text(widget.levelTitle, style: const TextStyle(color: Colors.white)),
-          backgroundColor: const Color(0xFF1A2A30),
-          leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context)),
+          title: Text(widget.levelTitle, style: TextStyle(color: _textColor, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+          backgroundColor: _surfaceColor,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 2,
+          iconTheme: IconThemeData(color: _textColor),
+          centerTitle: true,
         ),
-        body: const Center(child: CircularProgressIndicator()),
+        body: Center(child: CircularProgressIndicator(color: _primaryColor)),
       );
     }
 
+    // --- ERROR SCREEN ---
     if (_error != null) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: Text(widget.levelTitle, style: const TextStyle(color: Colors.white)),
-          backgroundColor: const Color(0xFF1A2A30),
-          leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context)),
+          title: Text(widget.levelTitle, style: TextStyle(color: _textColor, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+          backgroundColor: _surfaceColor,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 2,
+          iconTheme: IconThemeData(color: _textColor),
+          centerTitle: true,
         ),
         body: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.error_outline, size: 60, color: Colors.red),
-              const SizedBox(height: 16),
-              Text(_error!, style: const TextStyle(color: Colors.white), textAlign: TextAlign.center),
-              const SizedBox(height: 20),
-              ElevatedButton(onPressed: _loadExercises, style: ElevatedButton.styleFrom(backgroundColor: Colors.orange), child: Text(t?.retry ?? 'Retry')),
-            ],
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.error_outline_rounded, size: 72, color: Colors.red.shade400),
+                const SizedBox(height: 20),
+                Text(
+                    _error!,
+                    style: TextStyle(color: _textColor, fontSize: 16, fontWeight: FontWeight.w600),
+                    textAlign: TextAlign.center
+                ),
+                const SizedBox(height: 32),
+                ElevatedButton(
+                    onPressed: _loadExercises,
+                    style: ElevatedButton.styleFrom(
+                        backgroundColor: _primaryColor,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                        padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14)
+                    ),
+                    child: Text(t?.retry ?? 'Retry', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))
+                ),
+              ],
+            ),
           ),
         ),
       );
     }
 
+    // --- EMPTY SCREEN ---
     if (_exercises.isEmpty) {
       return Scaffold(
-        backgroundColor: const Color(0xFF0A0F0D),
+        backgroundColor: _backgroundColor,
         appBar: AppBar(
-          title: Text(widget.levelTitle, style: const TextStyle(color: Colors.white)),
-          backgroundColor: const Color(0xFF1A2A30),
-          leading: IconButton(icon: const Icon(Icons.arrow_back, color: Colors.white), onPressed: () => Navigator.pop(context)),
+          title: Text(widget.levelTitle, style: TextStyle(color: _textColor, fontWeight: FontWeight.w800, letterSpacing: -0.5)),
+          backgroundColor: _surfaceColor,
+          elevation: 0,
+          surfaceTintColor: Colors.transparent,
+          iconTheme: IconThemeData(color: _textColor),
+          centerTitle: true,
         ),
-        body: Center(child: Text(t?.noExercisesFound ?? 'No exercises found', style: const TextStyle(color: Colors.white))),
+        body: Center(
+            child: Text(
+                t?.noExercisesFound ?? 'No exercises found',
+                style: TextStyle(color: _textMutedColor, fontSize: 16, fontWeight: FontWeight.w600)
+            )
+        ),
       );
     }
 
+    // --- EXERCISE ACTIVE SCREEN ---
     final currentExercise = _exercises[_currentExerciseIndex];
     final totalExercises = _exercises.length;
     final progress = (_currentExerciseIndex + 1) / totalExercises;
@@ -464,39 +558,68 @@ class _LevelPlayerScreenState extends State<LevelPlayerScreen> {
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0F0D),
+      backgroundColor: _backgroundColor,
       appBar: AppBar(
+        surfaceTintColor: Colors.transparent,
         title: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Expanded(
               child: Text(
                 '${widget.levelTitle} - ${(_currentExerciseIndex + 1).toString().padLeft(2, '0')}/$totalExercises',
-                style: const TextStyle(color: Colors.white, fontSize: 14),
+                style: TextStyle(color: _textColor, fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+                overflow: TextOverflow.ellipsis,
               ),
             ),
-            Row(
-              children: [
-                Icon(Icons.favorite, color: _remainingHearts > 0 ? Colors.red : Colors.grey, size: 18),
-                const SizedBox(width: 4),
-                Text('$_remainingHearts', style: const TextStyle(color: Colors.white, fontSize: 14)),
-              ],
+            // Modern Hearts Pill
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: Colors.red.shade100, width: 1.5),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                      _remainingHearts > 0 ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                      color: Colors.red.shade600,
+                      size: 18
+                  ),
+                  const SizedBox(width: 4),
+                  Text(
+                      '$_remainingHearts',
+                      style: TextStyle(color: Colors.red.shade700, fontSize: 14, fontWeight: FontWeight.bold)
+                  ),
+                ],
+              ),
             ),
           ],
         ),
-        backgroundColor: const Color(0xFF1A2A30),
+        backgroundColor: _surfaceColor,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+        scrolledUnderElevation: 2,
+        shadowColor: Colors.black.withOpacity(0.1),
+        iconTheme: IconThemeData(color: _textColor),
       ),
       body: Column(
         children: [
-          LinearProgressIndicator(
-            value: progress.clamp(0.0, 1.0),
-            backgroundColor: Colors.grey.shade800,
-            valueColor: const AlwaysStoppedAnimation<Color>(Colors.orange),
+          // Modern Progress Bar
+          Container(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+            color: _surfaceColor,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress.clamp(0.0, 1.0),
+                backgroundColor: Colors.grey.shade200,
+                valueColor: AlwaysStoppedAnimation<Color>(_primaryColor),
+                minHeight: 8,
+              ),
+            ),
           ),
+          // Exercise View
           Expanded(child: exerciseWidget),
         ],
       ),

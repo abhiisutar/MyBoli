@@ -39,6 +39,13 @@ class _LessonsPageState extends State<LessonsPage> {
   Map<String, Map<String, dynamic>> _progress = {}; // lessonId_levelId -> progress
   bool _loading = true;
 
+  // Modern Color Theme
+  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
+  final Color _backgroundColor = const Color(0xFFF8FAFC); // Slate 50
+  final Color _surfaceColor = Colors.white;
+  final Color _textColor = const Color(0xFF0F172A); // Slate 900
+  final Color _textMutedColor = const Color(0xFF64748B); // Slate 500
+
   @override
   void initState() {
     super.initState();
@@ -69,15 +76,10 @@ class _LessonsPageState extends State<LessonsPage> {
   }
 
   Future<void> _loadAllData() async {
-    setState(() {
-      _loading = true;
-    });
+    setState(() => _loading = true);
 
     try {
-      // Load lessons from JSON
       final lessons = await _lessonService.getAllLessons();
-
-      // Load progress from SharedPreferences
       await _loadProgress();
 
       setState(() {
@@ -86,15 +88,13 @@ class _LessonsPageState extends State<LessonsPage> {
       });
     } catch (e) {
       print("🔴 ERROR loading data: $e");
-      setState(() {
-        _loading = false;
-      });
+      setState(() => _loading = false);
     }
   }
 
   Future<void> _loadProgress() async {
     final prefs = await SharedPreferences.getInstance();
-    final String key = 'progress_${currentLanguageCode}_${currentUserId}';
+    final String key = 'progress_${currentLanguageCode}_$currentUserId';
     final String? progressJson = prefs.getString(key);
 
     if (progressJson != null) {
@@ -103,8 +103,6 @@ class _LessonsPageState extends State<LessonsPage> {
     } else {
       _progress = {};
     }
-
-    print("📊 Loaded progress for ${currentLanguageCode}: ${_progress.length} completed levels");
   }
 
   Future<void> _saveProgress(String lessonId, String levelId, int stars) async {
@@ -117,10 +115,9 @@ class _LessonsPageState extends State<LessonsPage> {
       'completedAt': DateTime.now().toIso8601String(),
     };
 
-    final String key = 'progress_${currentLanguageCode}_${currentUserId}';
+    final String key = 'progress_${currentLanguageCode}_$currentUserId';
     await prefs.setString(key, json.encode(_progress));
 
-    // Also update Firebase for backup (optional)
     await _syncToFirebase(lessonId, levelId, stars);
   }
 
@@ -147,13 +144,9 @@ class _LessonsPageState extends State<LessonsPage> {
   }
 
   bool _isLevelUnlocked(String lessonId, int levelOrder) {
-    // Level 1 is always unlocked
     if (levelOrder == 1) return true;
-
-    // Check if previous level is completed
     String previousLevelId = 'level${levelOrder - 1}';
     String progressKey = '${lessonId}_$previousLevelId';
-
     return _progress[progressKey]?['completed'] == true;
   }
 
@@ -164,7 +157,6 @@ class _LessonsPageState extends State<LessonsPage> {
 
   double _getLessonProgress(String lessonId, List<Map<String, dynamic>> levels) {
     if (levels.isEmpty) return 0.0;
-
     int completedCount = 0;
     for (var level in levels) {
       String progressKey = '${lessonId}_${level['id']}';
@@ -186,16 +178,18 @@ class _LessonsPageState extends State<LessonsPage> {
   Future<void> _openLevel(String lessonId, String levelId, String levelTitle, bool isUnlocked) async {
     if (!isUnlocked) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Complete previous level first!'),
-          backgroundColor: Colors.orange,
+        SnackBar(
+          content: const Text('Complete previous level first!'),
+          backgroundColor: Colors.orange.shade800,
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
       );
       return;
     }
 
     try {
-      final result = await Navigator.push(
+      await Navigator.push(
         context,
         MaterialPageRoute(
           builder: (_) => LevelPlayerScreen(
@@ -207,7 +201,7 @@ class _LessonsPageState extends State<LessonsPage> {
             appLanguage: widget.appLanguage,
             onLevelComplete: (int stars) async {
               await _saveProgress(lessonId, levelId, stars);
-              _loadAllData(); // Refresh progress
+              _loadAllData();
             },
           ),
         ),
@@ -257,38 +251,48 @@ class _LessonsPageState extends State<LessonsPage> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: const Color(0xFF1A2A30),
+      backgroundColor: _surfaceColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) {
         return Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(vertical: 20),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Text(
+              Text(
                 'Select Language to Learn',
-                style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  color: _textColor,
+                  fontSize: 20,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
               ),
-              const SizedBox(height: 10),
-              const Divider(color: Color(0xFF2D3D41)),
+              const SizedBox(height: 12),
+              Divider(color: Colors.grey.shade200, thickness: 1),
               Expanded(
                 child: ListView.builder(
                   shrinkWrap: true,
+                  physics: const BouncingScrollPhysics(),
                   itemCount: languages.length,
                   itemBuilder: (context, index) {
                     final lang = languages[index];
                     final isSelected = currentLanguage == lang["name"];
                     return ListTile(
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
                       title: Text(
                         lang["name"]!,
                         style: TextStyle(
-                          color: isSelected ? Colors.orange : Colors.white,
-                          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          color: isSelected ? _primaryColor : _textColor,
+                          fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+                          fontSize: 16,
                         ),
                       ),
-                      trailing: isSelected ? const Icon(Icons.check_circle, color: Colors.orange) : null,
+                      trailing: isSelected
+                          ? Icon(Icons.check_circle_rounded, color: _primaryColor)
+                          : null,
                       onTap: () {
                         Navigator.pop(context);
                         _changeLanguage(lang["name"]!, lang["code"]!);
@@ -307,21 +311,29 @@ class _LessonsPageState extends State<LessonsPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF0A0F0D),
+      backgroundColor: _backgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: _surfaceColor,
         elevation: 0,
-        leadingWidth: 120,
+        scrolledUnderElevation: 2,
+        shadowColor: Colors.black.withOpacity(0.1),
+        leadingWidth: 140,
         leading: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Image.asset(
-            'assets/mybolifont.png',
-            width: 100,
-            height: 35,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) => const Text(
-              'MyBoli',
-              style: TextStyle(color: Colors.white, fontSize: 16),
+          padding: const EdgeInsets.only(left: 20),
+          child: Center(
+            child: Image.asset(
+              'assets/images/mb_logo.png', // Updated to standard image path
+              height: 22,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Text(
+                'MyBoli',
+                style: TextStyle(
+                  color: _primaryColor,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.5,
+                ),
+              ),
             ),
           ),
         ),
@@ -329,22 +341,28 @@ class _LessonsPageState extends State<LessonsPage> {
           GestureDetector(
             onTap: _showLanguageSelector,
             child: Container(
-              margin: const EdgeInsets.only(right: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              margin: const EdgeInsets.only(right: 20, top: 8, bottom: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.orange.withOpacity(0.2),
+                color: _primaryColor.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: _primaryColor.withOpacity(0.2)),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.translate, color: Colors.white, size: 16),
-                  const SizedBox(width: 4),
+                  Icon(Icons.translate_rounded, color: _primaryColor, size: 18),
+                  const SizedBox(width: 6),
                   Text(
                     currentLanguage,
-                    style: const TextStyle(color: Colors.white, fontSize: 12),
+                    style: TextStyle(
+                      color: _primaryColor,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                  const Icon(Icons.arrow_drop_down, color: Colors.white, size: 18),
+                  const SizedBox(width: 2),
+                  Icon(Icons.keyboard_arrow_down_rounded, color: _primaryColor, size: 20),
                 ],
               ),
             ),
@@ -352,40 +370,52 @@ class _LessonsPageState extends State<LessonsPage> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Colors.orange))
+          ? Center(child: CircularProgressIndicator(color: _primaryColor))
           : _allLessons.isEmpty
-          ? const Center(
+          ? Center(
         child: Text(
           "No lessons available",
-          style: TextStyle(color: Colors.white),
+          style: TextStyle(color: _textMutedColor, fontSize: 16),
         ),
       )
           : SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SizedBox(height: 20),
-            // Header
+            // Header Card
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.orange.shade800, Colors.orange.shade600],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    _primaryColor,
+                    const Color(0xFF047857), // Slightly darker emerald
+                  ],
                 ),
                 borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: _primaryColor.withOpacity(0.3),
+                    blurRadius: 16,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.2),
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(20),
                     ),
-                    child: const Icon(Icons.school, color: Colors.white, size: 28),
+                    child: const Icon(Icons.school_rounded, color: Colors.white, size: 32),
                   ),
-                  const SizedBox(width: 16),
+                  const SizedBox(width: 20),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -393,17 +423,20 @@ class _LessonsPageState extends State<LessonsPage> {
                         Text(
                           'Basics • Unit 1',
                           style: TextStyle(
-                            color: Colors.white.withOpacity(0.8),
+                            color: Colors.white.withOpacity(0.9),
                             fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 0.5,
                           ),
                         ),
                         const SizedBox(height: 4),
-                        Text(
+                        const Text(
                           'Your Learning Path',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
-                            fontSize: 22,
+                            fontSize: 24,
                             fontWeight: FontWeight.bold,
+                            letterSpacing: -0.5,
                           ),
                         ),
                       ],
@@ -412,25 +445,22 @@ class _LessonsPageState extends State<LessonsPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 32),
+
             // Lessons List
             ..._allLessons.asMap().entries.map((entry) {
               final index = entry.key;
               final lesson = entry.value;
               final lessonId = lesson['id'];
-              final isFirstLesson = index == 0;
 
               return FutureBuilder<List<Map<String, dynamic>>>(
                 future: _lessonService.getLevels(lessonId),
                 builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const SizedBox.shrink();
-                  }
+                  if (!snapshot.hasData) return const SizedBox.shrink();
 
                   final levels = snapshot.data!;
                   final progress = _getLessonProgress(lessonId, levels);
                   final totalStars = _getTotalStarsForLesson(lessonId, levels);
-                  final maxStars = levels.length * 3;
 
                   return Container(
                     margin: const EdgeInsets.only(bottom: 24),
@@ -447,48 +477,51 @@ class _LessonsPageState extends State<LessonsPage> {
                                   Text(
                                     'Lesson ${lesson['order']}',
                                     style: TextStyle(
-                                      color: Colors.orange.shade300,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
+                                      color: _primaryColor,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: 0.5,
                                     ),
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
                                     lesson['title'],
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold,
+                                    style: TextStyle(
+                                      color: _textColor,
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: -0.5,
                                     ),
                                   ),
                                 ],
                               ),
                             ),
-                            // Stars and Progress
+                            // Stars and Progress Pill
                             Row(
                               children: [
                                 Row(
                                   children: List.generate(3, (starIndex) {
                                     return Icon(
-                                      starIndex < totalStars ? Icons.star : Icons.star_border,
+                                      starIndex < totalStars ? Icons.star_rounded : Icons.star_outline_rounded,
                                       color: Colors.amber,
-                                      size: 18,
+                                      size: 20,
                                     );
                                   }),
                                 ),
                                 const SizedBox(width: 12),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.1),
+                                    color: _surfaceColor,
                                     borderRadius: BorderRadius.circular(12),
+                                    border: Border.all(color: Colors.grey.shade200),
                                   ),
                                   child: Text(
                                     '${(progress * 100).toInt()}%',
-                                    style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w600,
+                                    style: TextStyle(
+                                      color: _textColor,
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
                                     ),
                                   ),
                                 ),
@@ -496,23 +529,26 @@ class _LessonsPageState extends State<LessonsPage> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
+
                         // Progress Bar
                         ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
+                          borderRadius: BorderRadius.circular(8),
                           child: LinearProgressIndicator(
                             value: progress,
-                            backgroundColor: Colors.white.withOpacity(0.1),
-                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.orange),
-                            minHeight: 4,
+                            backgroundColor: Colors.grey.shade200,
+                            valueColor: AlwaysStoppedAnimation<Color>(_primaryColor),
+                            minHeight: 8,
                           ),
                         ),
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 20),
+
                         // Levels Row
                         SizedBox(
-                          height: 100,
+                          height: 110, // Slightly taller for modern cards
                           child: ListView.builder(
                             scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
                             itemCount: levels.length,
                             itemBuilder: (context, levelIndex) {
                               final level = levels[levelIndex];
@@ -525,71 +561,81 @@ class _LessonsPageState extends State<LessonsPage> {
                               return GestureDetector(
                                 onTap: () => _openLevel(lessonId, levelId, level['title'], isUnlocked),
                                 child: Container(
-                                  width: 80,
-                                  margin: const EdgeInsets.only(right: 12),
+                                  width: 85,
+                                  margin: const EdgeInsets.only(right: 16),
                                   decoration: BoxDecoration(
-                                    color: isUnlocked
-                                        ? (isCompleted ? const Color(0xFF1A2A30) : const Color(0xFF2A3A40))
-                                        : const Color(0xFF1A1A1A),
-                                    borderRadius: BorderRadius.circular(16),
+                                    color: isUnlocked ? _surfaceColor : Colors.grey.shade100,
+                                    borderRadius: BorderRadius.circular(20),
                                     border: Border.all(
                                       color: isUnlocked && !isCompleted
-                                          ? Colors.orange
-                                          : Colors.transparent,
-                                      width: 2,
+                                          ? _primaryColor
+                                          : (isCompleted ? Colors.grey.shade200 : Colors.transparent),
+                                      width: isUnlocked && !isCompleted ? 2.5 : 1.5,
                                     ),
+                                    boxShadow: isUnlocked && !isCompleted ? [
+                                      BoxShadow(
+                                        color: _primaryColor.withOpacity(0.15),
+                                        blurRadius: 12,
+                                        offset: const Offset(0, 4),
+                                      )
+                                    ] : [],
                                   ),
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      // Level Icon
+                                      // Level Icon/Number
                                       Container(
-                                        width: 40,
-                                        height: 40,
+                                        width: 44,
+                                        height: 44,
                                         decoration: BoxDecoration(
                                           color: isUnlocked
-                                              ? (isCompleted ? Colors.green.withOpacity(0.2) : Colors.orange.withOpacity(0.2))
-                                              : Colors.grey.withOpacity(0.1),
+                                              ? (isCompleted ? Colors.green.shade50 : _primaryColor.withOpacity(0.1))
+                                              : Colors.grey.shade200,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Center(
                                           child: isUnlocked
                                               ? (isCompleted
-                                              ? const Icon(Icons.check_circle, color: Colors.green, size: 24)
+                                              ? const Icon(Icons.check_rounded, color: Colors.green, size: 28)
                                               : Text(
                                             '$levelOrder',
-                                            style: const TextStyle(
-                                              color: Colors.orange,
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.bold,
+                                            style: TextStyle(
+                                              color: _primaryColor,
+                                              fontSize: 20,
+                                              fontWeight: FontWeight.w800,
                                             ),
                                           ))
-                                              : const Icon(Icons.lock, color: Colors.grey, size: 20),
+                                              : Icon(Icons.lock_rounded, color: Colors.grey.shade400, size: 22),
                                         ),
                                       ),
-                                      const SizedBox(height: 8),
-                                      // Stars
+                                      const SizedBox(height: 10),
+
+                                      // Stars or Label
                                       if (isCompleted)
                                         Row(
                                           mainAxisAlignment: MainAxisAlignment.center,
                                           children: List.generate(3, (i) {
                                             return Icon(
-                                              i < stars ? Icons.star : Icons.star_border,
+                                              i < stars ? Icons.star_rounded : Icons.star_outline_rounded,
                                               color: Colors.amber,
-                                              size: 12,
+                                              size: 14,
                                             );
                                           }),
                                         )
                                       else
-                                        Text(
-                                          level['title'].length > 10
-                                              ? '${level['title'].substring(0, 8)}...'
-                                              : level['title'],
-                                          style: TextStyle(
-                                            color: isUnlocked ? Colors.white70 : Colors.grey,
-                                            fontSize: 10,
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                                          child: Text(
+                                            level['title'],
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: isUnlocked ? _textColor : _textMutedColor,
+                                              fontSize: 11,
+                                              fontWeight: isUnlocked ? FontWeight.w600 : FontWeight.w500,
+                                            ),
+                                            textAlign: TextAlign.center,
                                           ),
-                                          textAlign: TextAlign.center,
                                         ),
                                     ],
                                   ),
@@ -598,15 +644,19 @@ class _LessonsPageState extends State<LessonsPage> {
                             },
                           ),
                         ),
+
                         // Connector Line (except last lesson)
                         if (index < _allLessons.length - 1)
                           Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                            padding: const EdgeInsets.only(top: 24),
                             child: Center(
                               child: Container(
                                 width: 2,
-                                height: 20,
-                                color: Colors.white.withOpacity(0.2),
+                                height: 32,
+                                decoration: BoxDecoration(
+                                  color: Colors.grey.shade300,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
                               ),
                             ),
                           ),

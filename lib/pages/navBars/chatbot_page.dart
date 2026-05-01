@@ -41,14 +41,12 @@ class ChatbotPage extends StatefulWidget {
   State<ChatbotPage> createState() => _ChatbotPageState();
 }
 
-class _ChatbotPageState extends State<ChatbotPage>
-    with TickerProviderStateMixin {
+class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin {
   final TextEditingController _controller = TextEditingController();
   List<Map<String, String>> _messages = [];
   bool _isLoading = false;
   final ScrollController _scrollController = ScrollController();
 
-  // FIX #6: Move API key out of source.
   final String _apiKey = EnvConfig.groqApiKey;
   final String _apiUrl = "https://api.groq.com/openai/v1/chat/completions";
 
@@ -58,11 +56,18 @@ class _ChatbotPageState extends State<ChatbotPage>
 
   late AnimationController _fadeAnimationController;
   late Animation<double> _fadeAnimation;
-
-  // FIX #2: Separate AnimationControllers for each typing dot to allow staggering.
   late List<AnimationController> _dotControllers;
 
   final WordMatchingService _wordMatchingService = WordMatchingService();
+
+  // Modern Color Theme
+  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
+  final Color _backgroundColor = const Color(0xFFF8FAFC); // Slate 50
+  final Color _surfaceColor = Colors.white;
+  final Color _textColor = const Color(0xFF0F172A); // Slate 900
+  final Color _textMutedColor = const Color(0xFF64748B); // Slate 500
+  final Color _botBubbleColor = Colors.white;
+  final Color _userBubbleColor = const Color(0xFF059669); // Emerald
 
   final List<Language> _chatbotLanguages = [
     Language(name: "English", code: "en", greeting: "Hello", script: "Latin"),
@@ -94,8 +99,7 @@ class _ChatbotPageState extends State<ChatbotPage>
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   String get _userId => _auth.currentUser?.uid ?? 'anonymous';
-  String get _chatDocumentId =>
-      '${_selectedLanguage.code}_${_currentChatbotLanguageCode}';
+  String get _chatDocumentId => '${_selectedLanguage.code}_$_currentChatbotLanguageCode';
 
   @override
   void initState() {
@@ -105,11 +109,9 @@ class _ChatbotPageState extends State<ChatbotPage>
       vsync: this,
       duration: const Duration(milliseconds: 500),
     );
-    _fadeAnimation =
-        Tween<double>(begin: 0, end: 1).animate(_fadeAnimationController);
+    _fadeAnimation = Tween<double>(begin: 0, end: 1).animate(_fadeAnimationController);
     _fadeAnimationController.forward();
 
-    // FIX #2: Create a staggered controller per dot.
     _dotControllers = List.generate(
       3,
           (i) => AnimationController(
@@ -117,11 +119,8 @@ class _ChatbotPageState extends State<ChatbotPage>
         duration: const Duration(milliseconds: 600),
       )..repeat(reverse: true),
     );
-    // Stagger start times
-    Future.delayed(const Duration(milliseconds: 200),
-            () => _dotControllers[1].forward());
-    Future.delayed(const Duration(milliseconds: 400),
-            () => _dotControllers[2].forward());
+    Future.delayed(const Duration(milliseconds: 200), () => _dotControllers[1].forward());
+    Future.delayed(const Duration(milliseconds: 400), () => _dotControllers[2].forward());
 
     _currentChatbotLanguage = widget.appLanguage;
     _currentChatbotLanguageCode = widget.appLanguageCode;
@@ -132,8 +131,6 @@ class _ChatbotPageState extends State<ChatbotPage>
       script: _getScriptForLanguage(widget.languageCode),
     );
 
-    // FIX #4: Defer Firebase load until after first frame to avoid setState
-    // being called before the widget tree is fully built.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadChatHistoryFromFirebase();
     });
@@ -156,8 +153,7 @@ class _ChatbotPageState extends State<ChatbotPage>
         if (data != null && data['messages'] != null) {
           final List<dynamic> messagesData = data['messages'];
           setState(() {
-            _messages =
-                messagesData.map((msg) => Map<String, String>.from(msg)).toList();
+            _messages = messagesData.map((msg) => Map<String, String>.from(msg)).toList();
           });
           _scrollToBottom();
         } else {
@@ -176,9 +172,6 @@ class _ChatbotPageState extends State<ChatbotPage>
     if (_messages.isEmpty) return;
 
     try {
-      // FIX #3: Use SetOptions(merge: true) but only set createdAt on the
-      // initial write by checking if the document exists first — or rely on
-      // Firestore's server-side merge so createdAt is never overwritten.
       final docRef = _firestore
           .collection('users')
           .doc(_userId)
@@ -196,21 +189,17 @@ class _ChatbotPageState extends State<ChatbotPage>
         'updatedAt': FieldValue.serverTimestamp(),
       };
 
-      // Only set createdAt when the document doesn't exist yet.
       if (!snapshot.exists) {
         data['createdAt'] = FieldValue.serverTimestamp();
       }
 
       await docRef.set(data, SetOptions(merge: true));
-      debugPrint("Chat saved for: $_chatDocumentId");
     } catch (e) {
       debugPrint("Error saving chat to Firebase: $e");
     }
   }
 
   void _scrollToBottom() {
-    // FIX #5: Use a short additional delay so the ListView has time to
-    // actually lay out the new items before we try to scroll.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(milliseconds: 50), () {
         if (_scrollController.hasClients) {
@@ -229,9 +218,7 @@ class _ChatbotPageState extends State<ChatbotPage>
       setState(() {
         _messages.add({
           "role": "assistant",
-          "content":
-          "${_selectedLanguage.greeting}! 👋 I'm your ${_selectedLanguage.name} language tutor. "
-              "I can help you learn ${_selectedLanguage.name}"
+          "content": "${_selectedLanguage.greeting}! 👋 I'm your ${_selectedLanguage.name} language tutor. I can help you learn ${_selectedLanguage.name}"
         });
       });
       _saveChatHistoryToFirebase();
@@ -280,46 +267,29 @@ class _ChatbotPageState extends State<ChatbotPage>
   }
 
   Future<void> _extractAndSaveWords(String response, String languageCode) async {
-    debugPrint("Extracting words from response...");
-    // Match **word** ... : firstWord (stop at space or punctuation)
     final RegExp pattern = RegExp(r'\*\*([^*]+)\*\*.*?:\s*([^\s,.;:]+)');
     final matches = pattern.allMatches(response);
-    int wordCount = 0;
     for (final match in matches) {
       final word = match.group(1)?.trim();
       var meaning = match.group(2)?.trim();
       if (word != null && meaning != null && word.isNotEmpty && meaning.isNotEmpty) {
-        // Ensure we only take a single word (no spaces)
         meaning = meaning.split(RegExp(r'\s+')).first;
         await _wordMatchingService.saveLearnedWord(word, meaning, '', languageCode);
-        debugPrint("Saved word: $word -> $meaning");
-        wordCount++;
       }
     }
-    debugPrint("Total words extracted: $wordCount");
   }
 
   String _getSystemPrompt() {
-    final String chatbotLang = _currentChatbotLanguage;
-    final String learningLang = _selectedLanguage.name;
-    final String learningCode = _selectedLanguage.code;
-
     return """
-You are a friendly, slightly sarcastic tutor. Always respond in $chatbotLang. Never use $learningLang except inside the word examples.
+You are a friendly, slightly sarcastic tutor. Always respond in $_currentChatbotLanguage. Never use ${_selectedLanguage.name} except inside the word examples.
 
 Teaching rules:
-- Teach exactly 2 new $learningLang words per response.
+- Teach exactly 2 new ${_selectedLanguage.name} words per response.
 - Format each word EXACTLY as:
-  **word_in_$learningCode** (transliteration): single_word_meaning_in_$chatbotLang
+  **word_in_${_selectedLanguage.code}** (transliteration): single_word_meaning_in_$_currentChatbotLanguageCode
 
-IMPORTANT: The meaning after the colon must be a SINGLE WORD (e.g., "Hello", "Thank you" is allowed as two words, but no full sentences).
-After giving the word, you may continue with a natural explanation or a joke in $chatbotLang.
-
-Example:
-**नमस्ते** (na-mas-tay): Hello
-That's how you greet someone in Hindi. 😄
-
-Separate the two word entries with a blank line.
+IMPORTANT: The meaning after the colon must be a SINGLE WORD.
+After giving the word, you may continue with a natural explanation or a joke in $_currentChatbotLanguage.
 Keep your overall response conversational, funny, and engaging.
 """;
   }
@@ -327,7 +297,6 @@ Keep your overall response conversational, funny, and engaging.
   Future<void> _sendMessage(String userMessage) async {
     if (userMessage.trim().isEmpty) return;
 
-    // Add user message to local state first.
     setState(() {
       _messages.add({"role": "user", "content": userMessage});
       _isLoading = true;
@@ -336,10 +305,6 @@ Keep your overall response conversational, funny, and engaging.
     _scrollToBottom();
 
     try {
-      // FIX #1: Build the API messages list cleanly.
-      // System prompt first, then the last 8 non-system messages.
-      // The user message was already appended to _messages above, so the
-      // take(8) slice naturally includes it — no risk of double-sending.
       final List<Map<String, String>> apiMessages = [
         {"role": "system", "content": _getSystemPrompt()},
         ..._messages
@@ -389,13 +354,11 @@ Keep your overall response conversational, funny, and engaging.
         throw Exception('API Error: ${response.statusCode}');
       }
     } catch (e) {
-      debugPrint("ERROR: $e");
       if (mounted) {
         setState(() {
           _messages.add({
             "role": "assistant",
-            "content":
-            "❌ Error: ${e.toString().split(']').last}. Please try again.",
+            "content": "❌ Error: ${e.toString().split(']').last}. Please try again.",
           });
         });
         _saveChatHistoryToFirebase();
@@ -411,69 +374,41 @@ Keep your overall response conversational, funny, and engaging.
 
   void _changeLearningLanguage(Language newLanguage) async {
     if (_selectedLanguage.code == newLanguage.code) return;
-
     await _saveChatHistoryToFirebase();
-
     setState(() {
       _selectedLanguage = newLanguage;
       _messages = [];
     });
-
     await _loadChatHistoryFromFirebase();
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Learning language changed to ${newLanguage.name}'),
-          backgroundColor: Colors.green,
-          duration: const Duration(seconds: 1),
-        ),
-      );
-    }
   }
 
   void _changeChatbotLanguage(Language newLanguage) async {
     if (_currentChatbotLanguageCode == newLanguage.code) return;
-
     await _saveChatHistoryToFirebase();
-
     setState(() {
       _currentChatbotLanguage = newLanguage.name;
       _currentChatbotLanguageCode = newLanguage.code;
       _messages = [];
     });
-
     widget.onLocaleChanged?.call(Locale(newLanguage.code));
-
     await _loadChatHistoryFromFirebase();
-
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Chatbot language changed to ${newLanguage.name}'),
-          backgroundColor: Colors.green,
-          duration: const Duration(seconds: 1),
-        ),
-      );
-    }
   }
 
   void _clearChatHistory() {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        backgroundColor: const Color(0xFF1A2A30),
-        shape:
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Clear Chat History?',
-            style: TextStyle(color: Colors.white)),
-        content: const Text(
-            'This will delete all your chat messages for this language pair.',
-            style: TextStyle(color: Colors.white70)),
+        backgroundColor: _surfaceColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Clear Chat History?', style: TextStyle(color: _textColor, fontWeight: FontWeight.bold)),
+        content: Text(
+          'This will delete all your chat messages for this language pair.',
+          style: TextStyle(color: _textMutedColor),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: Text('Cancel', style: TextStyle(color: _textMutedColor, fontWeight: FontWeight.w600)),
           ),
           TextButton(
             onPressed: () async {
@@ -483,182 +418,68 @@ Keep your overall response conversational, funny, and engaging.
               });
               _addWelcomeMessage();
               await _saveChatHistoryToFirebase();
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                      content: Text('Chat history cleared'),
-                      backgroundColor: Colors.orange),
-                );
-              }
             },
-            child:
-            const Text('Clear', style: TextStyle(color: Colors.red)),
+            child: const Text('Clear', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
     );
   }
 
-  void _showChatbotLanguageSelector() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      isScrollControlled: true,
-      builder: (context) {
-        return Container(
-          height: MediaQuery.of(context).size.height * 0.6,
-          decoration: const BoxDecoration(
-            color: Color(0xFF1A2A30),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
-          ),
-          child: Column(
-            children: [
-              Container(
-                margin: const EdgeInsets.only(top: 16),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[600],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Choose Chatbot Language',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 20),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: _chatbotLanguages.length,
-                  itemBuilder: (context, index) {
-                    final lang = _chatbotLanguages[index];
-                    final isSelected =
-                        _currentChatbotLanguageCode == lang.code;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Colors.orange.withOpacity(0.2)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isSelected
-                              ? Colors.orange
-                              : Colors.grey.shade800,
-                        ),
-                      ),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: isSelected
-                              ? Colors.orange
-                              : Colors.grey.shade800,
-                          child: Text(
-                            lang.name[0],
-                            style: TextStyle(
-                              color: isSelected ? Colors.white : Colors.grey,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                        title: Text(
-                          lang.name,
-                          style: TextStyle(
-                            color: isSelected ? Colors.orange : Colors.white,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
-                          ),
-                        ),
-                        subtitle: Text(lang.script,
-                            style: TextStyle(color: Colors.grey[500])),
-                        trailing: isSelected
-                            ? const Icon(Icons.check_circle,
-                            color: Colors.orange)
-                            : null,
-                        onTap: () {
-                          Navigator.pop(context);
-                          _changeChatbotLanguage(lang);
-                        },
-                      ),
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+  void _showLanguageSelector(bool isLearning) {
+    final title = isLearning ? 'Choose Language to Learn' : 'Choose Chatbot Language';
+    final languages = isLearning ? _indianLanguages : _chatbotLanguages;
+    final currentCode = isLearning ? _selectedLanguage.code : _currentChatbotLanguageCode;
 
-  void _showLearningLanguageSelector() {
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (context) {
         return Container(
-          height: MediaQuery.of(context).size.height * 0.6,
-          decoration: const BoxDecoration(
-            color: Color(0xFF1A2A30),
-            borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+          height: MediaQuery.of(context).size.height * 0.65,
+          decoration: BoxDecoration(
+            color: _surfaceColor,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
             children: [
               Container(
                 margin: const EdgeInsets.only(top: 16),
-                width: 40,
-                height: 4,
+                width: 48,
+                height: 5,
                 decoration: BoxDecoration(
-                  color: Colors.grey[600],
-                  borderRadius: BorderRadius.circular(2),
+                  color: Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(3),
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Choose Language to Learn',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold),
+              Text(
+                title,
+                style: TextStyle(color: _textColor, fontSize: 20, fontWeight: FontWeight.w800, letterSpacing: -0.5),
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: 16),
               Expanded(
                 child: ListView.builder(
-                  itemCount: _indianLanguages.length,
+                  physics: const BouncingScrollPhysics(),
+                  itemCount: languages.length,
                   itemBuilder: (context, index) {
-                    final lang = _indianLanguages[index];
-                    final isSelected = _selectedLanguage.code == lang.code;
-                    return AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 16, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? Colors.orange.withOpacity(0.2)
-                            : Colors.transparent,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isSelected
-                              ? Colors.orange
-                              : Colors.grey.shade800,
-                        ),
-                      ),
+                    final lang = languages[index];
+                    final isSelected = currentCode == lang.code;
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                       child: ListTile(
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
+                          side: BorderSide(color: isSelected ? _primaryColor : Colors.transparent, width: 2),
+                        ),
+                        tileColor: isSelected ? _primaryColor.withOpacity(0.05) : Colors.transparent,
                         leading: CircleAvatar(
-                          backgroundColor: isSelected
-                              ? Colors.orange
-                              : Colors.grey.shade800,
+                          backgroundColor: isSelected ? _primaryColor : Colors.grey.shade100,
                           child: Text(
                             lang.name[0],
                             style: TextStyle(
-                              color: isSelected ? Colors.white : Colors.grey,
+                              color: isSelected ? Colors.white : _primaryColor,
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -666,23 +487,22 @@ Keep your overall response conversational, funny, and engaging.
                         title: Text(
                           lang.name,
                           style: TextStyle(
-                            color: isSelected ? Colors.orange : Colors.white,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.normal,
+                            color: isSelected ? _primaryColor : _textColor,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
                           ),
                         ),
                         subtitle: Text(
-                          "${lang.script} • ${lang.greeting}",
-                          style: TextStyle(color: Colors.grey[500]),
+                          isLearning ? "${lang.script} • ${lang.greeting}" : lang.script,
+                          style: TextStyle(color: _textMutedColor, fontSize: 13),
                         ),
-                        trailing: isSelected
-                            ? const Icon(Icons.check_circle,
-                            color: Colors.orange)
-                            : null,
+                        trailing: isSelected ? Icon(Icons.check_circle_rounded, color: _primaryColor) : null,
                         onTap: () {
                           Navigator.pop(context);
-                          _changeLearningLanguage(lang);
+                          if (isLearning) {
+                            _changeLearningLanguage(lang);
+                          } else {
+                            _changeChatbotLanguage(lang);
+                          }
                         },
                       ),
                     );
@@ -699,42 +519,48 @@ Keep your overall response conversational, funny, and engaging.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF3D4845),
+      backgroundColor: _backgroundColor,
       appBar: AppBar(
-        scrolledUnderElevation: 0,
-        backgroundColor: const Color(0xFF89A674),
+        backgroundColor: _surfaceColor,
         elevation: 0,
+        scrolledUnderElevation: 2,
+        shadowColor: Colors.black.withOpacity(0.1),
         title: Row(
           children: [
-            const Spacer(),
-            IconButton(
-              onPressed: _messages.length > 1 ? _clearChatHistory : null,
-              icon: const Icon(Icons.delete_outline, color: Colors.white70),
-              tooltip: 'Clear chat',
+            Image.asset(
+              'assets/images/mb_logo.png',
+              height: 22,
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) => Text(
+                'MyBoli',
+                style: TextStyle(color: _primaryColor, fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.5),
+              ),
             ),
+            const Spacer(),
+            if (_messages.length > 1)
+              IconButton(
+                onPressed: _clearChatHistory,
+                icon: Icon(Icons.delete_outline_rounded, color: _textMutedColor),
+                tooltip: 'Clear chat',
+              ),
             GestureDetector(
-              onTap: _showChatbotLanguageSelector,
+              onTap: () => _showLanguageSelector(false),
               child: Container(
-                padding:
-                const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.orange.withOpacity(0.2),
+                  color: _primaryColor.withOpacity(0.1),
                   borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: _primaryColor.withOpacity(0.2)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.chat, color: Colors.black, size: 18),
+                    Icon(Icons.chat_bubble_outline_rounded, color: _primaryColor, size: 16),
                     const SizedBox(width: 6),
                     Text(
                       _currentChatbotLanguage,
-                      style: const TextStyle(
-                          color: Colors.black,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w500),
+                      style: TextStyle(color: _primaryColor, fontSize: 13, fontWeight: FontWeight.w700),
                     ),
-                    const Icon(Icons.arrow_drop_down,
-                        color: Colors.black, size: 20),
                   ],
                 ),
               ),
@@ -742,321 +568,291 @@ Keep your overall response conversational, funny, and engaging.
           ],
         ),
       ),
-      body: Column(
-        children: [
-          Container(
-            margin: const EdgeInsets.all(12),
-            padding:
-            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.orange.shade800, Colors.orange.shade600],
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Header Banner
+            Container(
+              margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [_primaryColor, const Color(0xFF047857)],
+                ),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: [
+                  BoxShadow(
+                    color: _primaryColor.withOpacity(0.3),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
               ),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.school, color: Colors.white, size: 20),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Learning ${_selectedLanguage.name}',
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: 14),
-                      ),
-                      Text(
-                        'Chatbot speaks $_currentChatbotLanguage',
-                        style: TextStyle(
-                            color: Colors.white.withOpacity(0.8),
-                            fontSize: 11),
-                      ),
-                    ],
-                  ),
-                ),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.2),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: GestureDetector(
-                    onTap: _showLearningLanguageSelector,
-                    child: const Row(
-                      children: [
-                        Icon(Icons.edit, color: Colors.white, size: 16),
-                        SizedBox(width: 4),
-                        Text('Change',
-                            style: TextStyle(
-                                color: Colors.white, fontSize: 12)),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          Expanded(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: _messages.isEmpty
-                  ? Center(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    TweenAnimationBuilder(
-                      tween: Tween<double>(begin: 0, end: 1),
-                      duration: const Duration(milliseconds: 800),
-                      builder: (context, value, child) {
-                        return Transform.scale(
-                          scale: value,
-                          child: Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: Colors.orange.withOpacity(0.1),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Image.asset(
-                              'assets/peacock.png',
-                              width: 80,
-                              height: 80,
-                              errorBuilder:
-                                  (context, error, stackTrace) =>
-                              const Icon(Icons.chat,
-                                  size: 60,
-                                  color: Colors.orange),
-                            ),
-                          ),
-                        );
-                      },
-                    ),
-                    const SizedBox(height: 24),
-                    Text(
-                      'Start a conversation',
-                      style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.grey.shade300),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Ask me anything about ${_selectedLanguage.name}',
-                      style: TextStyle(
-                          fontSize: 14, color: Colors.white),
-                    ),
-                  ],
-                ),
-              )
-                  : ListView.builder(
-                controller: _scrollController,
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 8),
-                itemCount: _messages.length,
-                itemBuilder: (context, index) {
-                  final msg = _messages[index];
-                  final isUser = msg["role"] == "user";
-
-                  return TweenAnimationBuilder(
-                    tween: Tween<double>(begin: 0, end: 1),
-                    duration: Duration(
-                        milliseconds: 200 + (index * 30)),
-                    curve: Curves.easeOut,
-                    builder: (context, value, child) {
-                      return Opacity(
-                        opacity: value,
-                        child: Transform.translate(
-                          offset: Offset(
-                              isUser
-                                  ? 20 * (1 - value)
-                                  : -20 * (1 - value),
-                              0),
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: Container(
-                      margin: EdgeInsets.only(
-                        bottom: 8,
-                        left: isUser ? 40 : 0,
-                        right: isUser ? 0 : 40,
-                      ),
-                      child: Align(
-                        alignment: isUser
-                            ? Alignment.centerRight
-                            : Alignment.centerLeft,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 10),
-                          decoration: BoxDecoration(
-                            color: isUser
-                                ? Colors.orange
-                                : const Color(0xFF1A2A30),
-                            borderRadius: BorderRadius.only(
-                              topLeft: const Radius.circular(18),
-                              topRight: const Radius.circular(18),
-                              bottomLeft:
-                              Radius.circular(isUser ? 18 : 4),
-                              bottomRight:
-                              Radius.circular(isUser ? 4 : 18),
-                            ),
-                          ),
-                          child: isUser
-                              ? Text(
-                            msg["content"] ?? "",
-                            style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 15),
-                          )
-                              : MarkdownBody(
-                            data: msg["content"] ?? "",
-                            styleSheet: MarkdownStyleSheet(
-                              p: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15,
-                                  height: 1.4),
-                              strong: const TextStyle(
-                                  color: Colors.orange,
-                                  fontWeight: FontWeight.bold),
-                              listBullet: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 15),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ),
-          ),
-
-          if (_isLoading)
-            Padding(
-              padding: const EdgeInsets.symmetric(
-                  horizontal: 16, vertical: 8),
               child: Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 10),
+                    padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC09898),
-                      borderRadius: BorderRadius.circular(20),
+                      color: Colors.white.withOpacity(0.2),
+                      shape: BoxShape.circle,
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
+                    child: const Icon(Icons.school_rounded, color: Colors.white, size: 24),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // FIX #2: Pass the staggered controller to each dot.
-                        _buildTypingDot(0),
-                        const SizedBox(width: 4),
-                        _buildTypingDot(1),
-                        const SizedBox(width: 4),
-                        _buildTypingDot(2),
-                        const SizedBox(width: 8),
-                        const Text("Typing...",
-                            style: TextStyle(
-                                color: Colors.white, fontSize: 12)),
+                        Text(
+                          'Learning ${_selectedLanguage.name}',
+                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+                        ),
+                        Text(
+                          'Tutor speaks $_currentChatbotLanguage',
+                          style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 13),
+                        ),
                       ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => _showLanguageSelector(true),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        'Change',
+                        style: TextStyle(color: _primaryColor, fontSize: 13, fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ],
               ),
             ),
 
-          Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: const Color(0xFF1A2A30),
-              borderRadius:
-              const BorderRadius.vertical(top: Radius.circular(25)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.2),
-                  blurRadius: 10,
-                  offset: const Offset(0, -2),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding:
-                    const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0A0F0D),
-                      borderRadius: BorderRadius.circular(25),
-                      border:
-                      Border.all(color: Colors.white),
-                    ),
-                    child: TextField(
-                      controller: _controller,
-                      enabled: !_isLoading,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(
-                        hintText: "Type a message...",
-                        hintStyle: TextStyle(color: Colors.grey),
-                        border: InputBorder.none,
-                        contentPadding:
-                        EdgeInsets.symmetric(vertical: 12),
+            // Chat Messages Area
+            Expanded(
+              child: FadeTransition(
+                opacity: _fadeAnimation,
+                child: _messages.isEmpty
+                    ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(24),
+                        decoration: BoxDecoration(
+                          color: _primaryColor.withOpacity(0.1),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(Icons.forum_rounded, size: 64, color: _primaryColor),
                       ),
-                      onSubmitted: (value) {
-                        if (_controller.text.isNotEmpty &&
-                            !_isLoading) {
+                      const SizedBox(height: 24),
+                      Text(
+                        'Start a conversation',
+                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: _textColor),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Ask your tutor anything in $_currentChatbotLanguage',
+                        style: TextStyle(fontSize: 15, color: _textMutedColor),
+                      ),
+                    ],
+                  ),
+                )
+                    : ListView.builder(
+                  controller: _scrollController,
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                  itemCount: _messages.length,
+                  itemBuilder: (context, index) {
+                    final msg = _messages[index];
+                    final isUser = msg["role"] == "user";
+
+                    return TweenAnimationBuilder(
+                      tween: Tween<double>(begin: 0, end: 1),
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.easeOutCubic,
+                      builder: (context, value, child) {
+                        return Opacity(
+                          opacity: value,
+                          child: Transform.translate(
+                            offset: Offset(isUser ? 20 * (1 - value) : -20 * (1 - value), 0),
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            if (!isUser) ...[
+                              CircleAvatar(
+                                radius: 16,
+                                backgroundColor: _primaryColor.withOpacity(0.1),
+                                child: Icon(Icons.smart_toy_rounded, size: 18, color: _primaryColor),
+                              ),
+                              const SizedBox(width: 8),
+                            ],
+                            Flexible(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                                decoration: BoxDecoration(
+                                  color: isUser ? _userBubbleColor : _botBubbleColor,
+                                  borderRadius: BorderRadius.only(
+                                    topLeft: const Radius.circular(20),
+                                    topRight: const Radius.circular(20),
+                                    bottomLeft: Radius.circular(isUser ? 20 : 4),
+                                    bottomRight: Radius.circular(isUser ? 4 : 20),
+                                  ),
+                                  boxShadow: isUser ? [] : [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.04),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    )
+                                  ],
+                                ),
+                                child: isUser
+                                    ? Text(
+                                  msg["content"] ?? "",
+                                  style: const TextStyle(color: Colors.white, fontSize: 16, height: 1.4),
+                                )
+                                    : MarkdownBody(
+                                  data: msg["content"] ?? "",
+                                  styleSheet: MarkdownStyleSheet(
+                                    p: TextStyle(color: _textColor, fontSize: 16, height: 1.5),
+                                    strong: TextStyle(color: _primaryColor, fontWeight: FontWeight.bold),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            if (isUser) const SizedBox(width: 40), // Spacing for user bubbles
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+
+            // Typing Indicator
+            if (_isLoading)
+              Padding(
+                padding: const EdgeInsets.only(left: 56, bottom: 16),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: _surfaceColor,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: [
+                        BoxShadow(color: Colors.black.withOpacity(0.04), blurRadius: 10, offset: const Offset(0, 4))
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _buildTypingDot(0),
+                        const SizedBox(width: 4),
+                        _buildTypingDot(1),
+                        const SizedBox(width: 4),
+                        _buildTypingDot(2),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+            // Input Bar
+            Container(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+              decoration: BoxDecoration(
+                color: _surfaceColor,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, -4),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: _backgroundColor,
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: Colors.grey.shade200),
+                      ),
+                      child: TextField(
+                        controller: _controller,
+                        enabled: !_isLoading,
+                        style: TextStyle(color: _textColor, fontSize: 16),
+                        maxLines: null,
+                        textInputAction: TextInputAction.send,
+                        decoration: InputDecoration(
+                          hintText: "Type a message...",
+                          hintStyle: TextStyle(color: _textMutedColor),
+                          border: InputBorder.none,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        ),
+                        onSubmitted: (_) {
+                          if (_controller.text.isNotEmpty && !_isLoading) {
+                            _sendMessage(_controller.text);
+                            _controller.clear();
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Material(
+                    color: _isLoading ? Colors.grey.shade300 : _primaryColor,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      onTap: _isLoading
+                          ? null
+                          : () {
+                        if (_controller.text.isNotEmpty) {
                           _sendMessage(_controller.text);
                           _controller.clear();
                         }
                       },
+                      customBorder: const CircleBorder(),
+                      child: const Padding(
+                        padding: EdgeInsets.all(14),
+                        child: Icon(Icons.send_rounded, color: Colors.white, size: 24),
+                      ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                GestureDetector(
-                  onTap: _isLoading
-                      ? null
-                      : () {
-                    if (_controller.text.isNotEmpty) {
-                      _sendMessage(_controller.text);
-                      _controller.clear();
-                    }
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: const BoxDecoration(
-                      color: Colors.orange,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.arrow_forward,
-                        color: Colors.white, size: 20),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  // FIX #2: Use the per-dot AnimationController for real staggering.
   Widget _buildTypingDot(int index) {
     return AnimatedBuilder(
       animation: _dotControllers[index],
       builder: (context, child) {
         return Transform.scale(
-          scale: 0.5 + (_dotControllers[index].value * 0.5),
+          scale: 0.6 + (_dotControllers[index].value * 0.4),
           child: Container(
-            width: 6,
-            height: 6,
-            decoration: const BoxDecoration(
-              color: Colors.orange,
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: _primaryColor.withOpacity(0.6),
               shape: BoxShape.circle,
             ),
           ),

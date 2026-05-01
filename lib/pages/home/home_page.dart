@@ -29,6 +29,11 @@ class _HomePageState extends State<HomePage> {
   int currentIndex = 0;
   late List<Widget> pages;
 
+  // Modern Color Palette
+  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
+  final Color _surfaceColor = Colors.white;
+  final Color _unselectedColor = const Color(0xFF94A3B8); // Slate 400
+
   @override
   void initState() {
     super.initState();
@@ -83,75 +88,89 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  // Helper widget to create the modern active tab indicator
+  Widget _buildActiveIcon(IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      decoration: BoxDecoration(
+        color: _primaryColor.withOpacity(0.12), // Soft emerald background pill
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Icon(icon, color: _primaryColor, size: 26),
+    );
+  }
+
+  // Helper widget for standard unselected icons
+  Widget _buildIcon(IconData icon) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Icon(icon, size: 26),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: pages[currentIndex],
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFF131F24),
+          color: _surfaceColor,
+          // Subtle top border instead of harsh lines
           border: Border(
-            top: BorderSide(color: Colors.grey.shade200, width: 1),
+            top: BorderSide(color: Colors.grey.shade100, width: 1.5),
           ),
+          // Large soft shadow bleeding upward into the page
           boxShadow: [
             BoxShadow(
-              color: Colors.grey.withOpacity(0.05),
-              blurRadius: 4,
-              offset: const Offset(0, -2),
+              color: Colors.black.withOpacity(0.04),
+              blurRadius: 24,
+              offset: const Offset(0, -8),
             ),
           ],
         ),
-        child: BottomNavigationBar(
-          backgroundColor: Colors.transparent,
-          currentIndex: currentIndex,
-          type: BottomNavigationBarType.fixed,
-          showSelectedLabels: false,
-          showUnselectedLabels: false,
-          selectedItemColor: const Color(0xFF2E7D32),
-          unselectedItemColor: Colors.grey,
-          elevation: 0,
-          onTap: (index) {
-            setState(() {
-              currentIndex = index;
-            });
-          },
-          items: const [
-            BottomNavigationBarItem(
-              icon: Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Icon(Icons.menu_book, size: 24),
+        child: SafeArea(
+          child: BottomNavigationBar(
+            backgroundColor: Colors.transparent,
+            currentIndex: currentIndex,
+            type: BottomNavigationBarType.fixed,
+            showSelectedLabels: false,
+            showUnselectedLabels: false,
+            selectedItemColor: _primaryColor,
+            unselectedItemColor: _unselectedColor,
+            elevation: 0,
+            onTap: (index) {
+              setState(() {
+                currentIndex = index;
+              });
+            },
+            items: [
+              BottomNavigationBarItem(
+                icon: _buildIcon(Icons.menu_book_rounded),
+                activeIcon: _buildActiveIcon(Icons.menu_book_rounded),
+                label: "Lessons", // Kept just for screen readers/accessibility
               ),
-              label: "",
-            ),
-            BottomNavigationBarItem(
-              icon: Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Icon(Icons.auto_awesome, size: 24),
+              BottomNavigationBarItem(
+                icon: _buildIcon(Icons.auto_awesome_rounded),
+                activeIcon: _buildActiveIcon(Icons.auto_awesome_rounded),
+                label: "Practice",
               ),
-              label: "",
-            ),
-            BottomNavigationBarItem(
-              icon: Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Icon(Icons.chat_bubble_outline, size: 24),
+              BottomNavigationBarItem(
+                icon: _buildIcon(Icons.chat_bubble_outline_rounded),
+                activeIcon: _buildActiveIcon(Icons.chat_bubble_rounded), // Filled icon when active
+                label: "Chat",
               ),
-              label: "",
-            ),
-            BottomNavigationBarItem(
-              icon: Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Icon(Icons.translate, size: 24),
+              BottomNavigationBarItem(
+                icon: _buildIcon(Icons.translate_rounded),
+                activeIcon: _buildActiveIcon(Icons.translate_rounded),
+                label: "Translate",
               ),
-              label: "",
-            ),
-            BottomNavigationBarItem(
-              icon: Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Icon(Icons.person_outline, size: 24),
+              BottomNavigationBarItem(
+                icon: _buildIcon(Icons.person_outline_rounded),
+                activeIcon: _buildActiveIcon(Icons.person_rounded), // Filled icon when active
+                label: "Profile",
               ),
-              label: "",
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
