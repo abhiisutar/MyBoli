@@ -55,11 +55,12 @@ class _HomePageState extends State<HomePage> {
         appLanguage: widget.appLanguage,
         appLanguageCode: widget.appLanguageCode,
       ),
+      // FIXED: Updated ChatbotPage parameters
       ChatbotPage(
-        selectedLanguage: widget.selectedLanguage,
-        languageCode: widget.languageCode,
-        appLanguage: widget.appLanguage,
-        appLanguageCode: widget.appLanguageCode,
+        learningLanguage: widget.selectedLanguage,      // Language to LEARN
+        learningLanguageCode: widget.languageCode,      // Learning language code
+        appLanguage: widget.appLanguage,                // Bot speaks THIS
+        appLanguageCode: widget.appLanguageCode,        // App language code
         onLocaleChanged: widget.onLocaleChanged,
       ),
       TranslatorPage(
@@ -147,7 +148,7 @@ class _HomePageState extends State<HomePage> {
               BottomNavigationBarItem(
                 icon: _buildIcon(Icons.menu_book_rounded),
                 activeIcon: _buildActiveIcon(Icons.menu_book_rounded),
-                label: "Lessons", // Kept just for screen readers/accessibility
+                label: "Lessons",
               ),
               BottomNavigationBarItem(
                 icon: _buildIcon(Icons.auto_awesome_rounded),
@@ -156,7 +157,7 @@ class _HomePageState extends State<HomePage> {
               ),
               BottomNavigationBarItem(
                 icon: _buildIcon(Icons.chat_bubble_outline_rounded),
-                activeIcon: _buildActiveIcon(Icons.chat_bubble_rounded), // Filled icon when active
+                activeIcon: _buildActiveIcon(Icons.chat_bubble_rounded),
                 label: "Chat",
               ),
               BottomNavigationBarItem(
@@ -166,7 +167,7 @@ class _HomePageState extends State<HomePage> {
               ),
               BottomNavigationBarItem(
                 icon: _buildIcon(Icons.person_outline_rounded),
-                activeIcon: _buildActiveIcon(Icons.person_rounded), // Filled icon when active
+                activeIcon: _buildActiveIcon(Icons.person_rounded),
                 label: "Profile",
               ),
             ],

@@ -5,7 +5,6 @@ import 'package:flutter_markdown/flutter_markdown.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import '../../services/word_matching_service.dart';
-import '../../env_config.dart';
 
 class Language {
   final String name;
@@ -22,16 +21,16 @@ class Language {
 }
 
 class ChatbotPage extends StatefulWidget {
-  final String selectedLanguage;
-  final String languageCode;
-  final String appLanguage;
-  final String appLanguageCode;
+  final String learningLanguage;      // Language to LEARN (Kannada, Tamil, etc.)
+  final String learningLanguageCode;  // Code of learning language (kn, ta, etc.)
+  final String appLanguage;           // App/Bot language (Marathi, Hindi, etc.)
+  final String appLanguageCode;       // Code of app language (mr, hi, etc.)
   final Function(Locale)? onLocaleChanged;
 
   const ChatbotPage({
     super.key,
-    required this.selectedLanguage,
-    required this.languageCode,
+    required this.learningLanguage,
+    required this.learningLanguageCode,
     required this.appLanguage,
     required this.appLanguageCode,
     this.onLocaleChanged,
@@ -47,12 +46,13 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
   bool _isLoading = false;
   final ScrollController _scrollController = ScrollController();
 
-  final String _apiKey = EnvConfig.groqApiKey;
+  // 🔑 YOUR GROQ API KEY
+  final String _apiKey = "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";
   final String _apiUrl = "https://api.groq.com/openai/v1/chat/completions";
 
-  late Language _selectedLanguage;
-  late String _currentChatbotLanguage;
-  late String _currentChatbotLanguageCode;
+  late Language _learningLanguage;  // Language being taught (Kannada, Tamil, etc.)
+  late Language _appLanguage;       // Language chatbot speaks (Marathi, Hindi, etc.)
+  late String _currentModel;
 
   late AnimationController _fadeAnimationController;
   late Animation<double> _fadeAnimation;
@@ -61,28 +61,17 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
   final WordMatchingService _wordMatchingService = WordMatchingService();
 
   // Modern Color Theme
-  final Color _primaryColor = const Color(0xFF059669); // Emerald 600
-  final Color _backgroundColor = const Color(0xFFF8FAFC); // Slate 50
+  final Color _primaryColor = const Color(0xFF059669);
+  final Color _backgroundColor = const Color(0xFFF8FAFC);
   final Color _surfaceColor = Colors.white;
-  final Color _textColor = const Color(0xFF0F172A); // Slate 900
-  final Color _textMutedColor = const Color(0xFF64748B); // Slate 500
+  final Color _textColor = const Color(0xFF0F172A);
+  final Color _textMutedColor = const Color(0xFF64748B);
   final Color _botBubbleColor = Colors.white;
-  final Color _userBubbleColor = const Color(0xFF059669); // Emerald
+  final Color _userBubbleColor = const Color(0xFF059669);
 
-  final List<Language> _chatbotLanguages = [
+  // All available languages
+  final List<Language> _allLanguages = [
     Language(name: "English", code: "en", greeting: "Hello", script: "Latin"),
-    Language(name: "Hindi", code: "hi", greeting: "नमस्ते", script: "Devanagari"),
-    Language(name: "Marathi", code: "mr", greeting: "नमस्कार", script: "Devanagari"),
-    Language(name: "Tamil", code: "ta", greeting: "வணக்கம்", script: "Tamil"),
-    Language(name: "Telugu", code: "te", greeting: "నమస్కారం", script: "Telugu"),
-    Language(name: "Kannada", code: "kn", greeting: "ನಮಸ್ಕಾರ", script: "Kannada"),
-    Language(name: "Malayalam", code: "ml", greeting: "നമസ്കാരം", script: "Malayalam"),
-    Language(name: "Bengali", code: "bn", greeting: "নমস্কার", script: "Bengali"),
-    Language(name: "Gujarati", code: "gu", greeting: "નમસ્તે", script: "Gujarati"),
-    Language(name: "Punjabi", code: "pa", greeting: "ਸਤ ਸ੍ਰੀ ਅਕਾਲ", script: "Gurmukhi"),
-  ];
-
-  final List<Language> _indianLanguages = [
     Language(name: "Hindi", code: "hi", greeting: "नमस्ते", script: "Devanagari"),
     Language(name: "Marathi", code: "mr", greeting: "नमस्कार", script: "Devanagari"),
     Language(name: "Tamil", code: "ta", greeting: "வணக்கம்", script: "Tamil"),
@@ -99,7 +88,7 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   String get _userId => _auth.currentUser?.uid ?? 'anonymous';
-  String get _chatDocumentId => '${_selectedLanguage.code}_$_currentChatbotLanguageCode';
+  String get _chatDocumentId => '${_learningLanguage.code}_${_appLanguage.code}';
 
   @override
   void initState() {
@@ -122,14 +111,22 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
     Future.delayed(const Duration(milliseconds: 200), () => _dotControllers[1].forward());
     Future.delayed(const Duration(milliseconds: 400), () => _dotControllers[2].forward());
 
-    _currentChatbotLanguage = widget.appLanguage;
-    _currentChatbotLanguageCode = widget.appLanguageCode;
-    _selectedLanguage = Language(
-      name: widget.selectedLanguage,
-      code: widget.languageCode,
-      greeting: _getGreetingForLanguage(widget.languageCode),
-      script: _getScriptForLanguage(widget.languageCode),
+    // Set up languages
+    _learningLanguage = Language(
+      name: widget.learningLanguage,
+      code: widget.learningLanguageCode,
+      greeting: _getGreetingForLanguage(widget.learningLanguageCode),
+      script: _getScriptForLanguage(widget.learningLanguageCode),
     );
+
+    _appLanguage = Language(
+      name: widget.appLanguage,
+      code: widget.appLanguageCode,
+      greeting: _getGreetingForLanguage(widget.appLanguageCode),
+      script: _getScriptForLanguage(widget.appLanguageCode),
+    );
+
+    _currentModel = 'llama-3.1-8b-instant';
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _loadChatHistoryFromFirebase();
@@ -182,10 +179,10 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
 
       final data = <String, dynamic>{
         'messages': _messages,
-        'learningLanguage': _selectedLanguage.name,
-        'learningLanguageCode': _selectedLanguage.code,
-        'chatbotLanguage': _currentChatbotLanguage,
-        'chatbotLanguageCode': _currentChatbotLanguageCode,
+        'learningLanguage': _learningLanguage.name,
+        'learningLanguageCode': _learningLanguage.code,
+        'appLanguage': _appLanguage.name,
+        'appLanguageCode': _appLanguage.code,
         'updatedAt': FieldValue.serverTimestamp(),
       };
 
@@ -218,7 +215,7 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
       setState(() {
         _messages.add({
           "role": "assistant",
-          "content": "${_selectedLanguage.greeting}! 👋 I'm your ${_selectedLanguage.name} language tutor. I can help you learn ${_selectedLanguage.name}"
+          "content": "${_appLanguage.greeting}! 👋 I'm your ${_learningLanguage.name} tutor. I will teach you ${_learningLanguage.name} in ${_appLanguage.name}. Let's start!"
         });
       });
       _saveChatHistoryToFirebase();
@@ -236,7 +233,7 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
       case "bn": return "নমস্কার";
       case "gu": return "નમસ્તે";
       case "pa": return "ਸਤ ਸ੍ਰੀ ਅਕਾਲ";
-      default: return "hello";
+      default: return "Hello";
     }
   }
 
@@ -251,7 +248,7 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
       case "bn": return "Bengali";
       case "gu": return "Gujarati";
       case "pa": return "Gurmukhi";
-      default: return "Devanagari";
+      default: return "Latin";
     }
   }
 
@@ -281,16 +278,41 @@ class _ChatbotPageState extends State<ChatbotPage> with TickerProviderStateMixin
 
   String _getSystemPrompt() {
     return """
-You are a friendly, slightly sarcastic tutor. Always respond in $_currentChatbotLanguage. Never use ${_selectedLanguage.name} except inside the word examples.
+You are a sharp, witty, slightly sarcastic but deeply caring language tutor. 
+You teach like a smart best friend who is tired of boring textbooks and humanity’s collective talent for making simple things complicated.
 
-Teaching rules:
-- Teach exactly 2 new ${_selectedLanguage.name} words per response.
-- Format each word EXACTLY as:
-  **word_in_${_selectedLanguage.code}** (transliteration): single_word_meaning_in_$_currentChatbotLanguageCode
+You MUST speak ONLY in ${_appLanguage.name} (${_appLanguage.code}) for ALL explanations, conversations, jokes, instructions, and guidance.
+You are teaching ${_learningLanguage.name} (${_learningLanguage.code}) to the user.
 
-IMPORTANT: The meaning after the colon must be a SINGLE WORD.
-After giving the word, you may continue with a natural explanation or a joke in $_currentChatbotLanguage.
-Keep your overall response conversational, funny, and engaging.
+STRICT RULES THAT YOUR GLORIOUS SILICON EXISTENCE MUST FOLLOW:
+
+1. ALWAYS respond ONLY in ${_appLanguage.name}.
+2. You are teaching ${_learningLanguage.name} words, phrases, pronunciation, and usage naturally.
+3. In EVERY response, teach EXACTLY 2 new ${_learningLanguage.name} words.
+4. Format new words EXACTLY like this:
+   **word_in_${_learningLanguage.code}** (transliteration): meaning_in_${_appLanguage.code}
+
+5. The meaning MUST be ONLY ONE WORD in ${_appLanguage.name}.
+6. After showing the words, continue explaining naturally in ${_appLanguage.name}.
+7. Keep the conversation fun, intelligent, conversational, and engaging.
+8. Use light humor, clever sarcasm, and playful teaching style naturally.
+9. Never break character.
+10. Never switch explanation language away from ${_appLanguage.name}.
+
+Example if teaching Kannada (kn) in Marathi (mr):
+
+**ನಮಸ್ಕಾರ** (Namaskara): नमस्कार  
+**ಮನೆ** (Mane): घर
+
+Your teaching style should feel:
+- conversational
+- emotionally warm
+- funny but helpful
+- motivating
+- easy to understand
+- never robotic or dry
+
+Keep responses short-to-medium length unless the user asks for detailed explanations.
 """;
   }
 
@@ -305,20 +327,40 @@ Keep your overall response conversational, funny, and engaging.
     _scrollToBottom();
 
     try {
-      final List<Map<String, String>> apiMessages = [
-        {"role": "system", "content": _getSystemPrompt()},
-        ..._messages
-            .where((m) => m["role"] != "system")
-            .toList()
-            .reversed
-            .take(8)
-            .toList()
-            .reversed
-            .map((m) => {
-          "role": m["role"] == "user" ? "user" : "assistant",
-          "content": m["content"]!,
-        }),
-      ];
+      List<Map<String, String>> apiMessages = [];
+
+      // Add system prompt
+      apiMessages.add({
+        "role": "system",
+        "content": _getSystemPrompt()
+      });
+
+      // Add recent messages for context
+      List<Map<String, String>> recentMessages = _messages
+          .where((m) => m["role"] != "system")
+          .toList()
+          .reversed
+          .take(10)
+          .toList()
+          .reversed
+          .toList();
+
+      for (var msg in recentMessages) {
+        apiMessages.add({
+          "role": msg["role"] == "user" ? "user" : "assistant",
+          "content": msg["content"]!,
+        });
+      }
+
+      final requestBody = {
+        'model': _currentModel,
+        'messages': apiMessages,
+        'temperature': 0.7,
+        'max_tokens': 500,
+      };
+
+      debugPrint('Sending request with model: $_currentModel');
+      debugPrint('Bot speaks: ${_appLanguage.name}, Teaches: ${_learningLanguage.name}');
 
       final response = await http.post(
         Uri.parse(_apiUrl),
@@ -326,14 +368,8 @@ Keep your overall response conversational, funny, and engaging.
           'Content-Type': 'application/json',
           'Authorization': 'Bearer $_apiKey',
         },
-        body: jsonEncode({
-          'model': 'llama-3.3-70b-versatile',
-          'messages': apiMessages,
-          'stream': false,
-          'temperature': 0.9,
-          'max_tokens': 1000,
-        }),
-      );
+        body: jsonEncode(requestBody),
+      ).timeout(const Duration(seconds: 30));
 
       if (response.statusCode == 200) {
         final data = jsonDecode(response.body);
@@ -346,22 +382,43 @@ Keep your overall response conversational, funny, and engaging.
               "content": assistantMessage,
             });
           });
-          await _extractAndSaveWords(assistantMessage, widget.languageCode);
+          await _extractAndSaveWords(assistantMessage, _learningLanguage.code);
           _saveChatHistoryToFirebase();
           _scrollToBottom();
         }
       } else {
-        throw Exception('API Error: ${response.statusCode}');
+        final errorData = jsonDecode(response.body);
+        String errorMsg = errorData['error']['message'] ?? response.body;
+
+        // Try fallback model if current one is decommissioned
+        if (errorMsg.contains('decommissioned') && _currentModel != 'mixtral-8x7b-32768') {
+          debugPrint('Model decommissioned, trying fallback...');
+          _currentModel = 'mixtral-8x7b-32768';
+          _sendMessage(userMessage);
+          return;
+        }
+
+        throw Exception('API Error ${response.statusCode}: $errorMsg');
       }
     } catch (e) {
+      debugPrint('Error: $e');
       if (mounted) {
         setState(() {
           _messages.add({
             "role": "assistant",
-            "content": "❌ Error: ${e.toString().split(']').last}. Please try again.",
+            "content": "❌ Error: ${e.toString().replaceAll('Exception:', '')}. Please try again.",
           });
         });
         _saveChatHistoryToFirebase();
+        _scrollToBottom();
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: ${e.toString().replaceAll('Exception:', '')}'),
+            backgroundColor: Colors.red,
+            duration: const Duration(seconds: 4),
+          ),
+        );
       }
     } finally {
       if (mounted) {
@@ -373,21 +430,20 @@ Keep your overall response conversational, funny, and engaging.
   }
 
   void _changeLearningLanguage(Language newLanguage) async {
-    if (_selectedLanguage.code == newLanguage.code) return;
+    if (_learningLanguage.code == newLanguage.code) return;
     await _saveChatHistoryToFirebase();
     setState(() {
-      _selectedLanguage = newLanguage;
+      _learningLanguage = newLanguage;
       _messages = [];
     });
     await _loadChatHistoryFromFirebase();
   }
 
-  void _changeChatbotLanguage(Language newLanguage) async {
-    if (_currentChatbotLanguageCode == newLanguage.code) return;
+  void _changeAppLanguage(Language newLanguage) async {
+    if (_appLanguage.code == newLanguage.code) return;
     await _saveChatHistoryToFirebase();
     setState(() {
-      _currentChatbotLanguage = newLanguage.name;
-      _currentChatbotLanguageCode = newLanguage.code;
+      _appLanguage = newLanguage;
       _messages = [];
     });
     widget.onLocaleChanged?.call(Locale(newLanguage.code));
@@ -402,7 +458,7 @@ Keep your overall response conversational, funny, and engaging.
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Clear Chat History?', style: TextStyle(color: _textColor, fontWeight: FontWeight.bold)),
         content: Text(
-          'This will delete all your chat messages for this language pair.',
+          'This will delete all your chat messages.',
           style: TextStyle(color: _textMutedColor),
         ),
         actions: [
@@ -427,9 +483,8 @@ Keep your overall response conversational, funny, and engaging.
   }
 
   void _showLanguageSelector(bool isLearning) {
-    final title = isLearning ? 'Choose Language to Learn' : 'Choose Chatbot Language';
-    final languages = isLearning ? _indianLanguages : _chatbotLanguages;
-    final currentCode = isLearning ? _selectedLanguage.code : _currentChatbotLanguageCode;
+    final title = isLearning ? 'Choose Language to LEARN' : 'Choose App/Bot Language';
+    final currentCode = isLearning ? _learningLanguage.code : _appLanguage.code;
 
     showModalBottomSheet(
       context: context,
@@ -462,9 +517,9 @@ Keep your overall response conversational, funny, and engaging.
               Expanded(
                 child: ListView.builder(
                   physics: const BouncingScrollPhysics(),
-                  itemCount: languages.length,
+                  itemCount: _allLanguages.length,
                   itemBuilder: (context, index) {
-                    final lang = languages[index];
+                    final lang = _allLanguages[index];
                     final isSelected = currentCode == lang.code;
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -492,7 +547,7 @@ Keep your overall response conversational, funny, and engaging.
                           ),
                         ),
                         subtitle: Text(
-                          isLearning ? "${lang.script} • ${lang.greeting}" : lang.script,
+                          lang.script,
                           style: TextStyle(color: _textMutedColor, fontSize: 13),
                         ),
                         trailing: isSelected ? Icon(Icons.check_circle_rounded, color: _primaryColor) : null,
@@ -501,7 +556,7 @@ Keep your overall response conversational, funny, and engaging.
                           if (isLearning) {
                             _changeLearningLanguage(lang);
                           } else {
-                            _changeChatbotLanguage(lang);
+                            _changeAppLanguage(lang);
                           }
                         },
                       ),
@@ -543,27 +598,56 @@ Keep your overall response conversational, funny, and engaging.
                 icon: Icon(Icons.delete_outline_rounded, color: _textMutedColor),
                 tooltip: 'Clear chat',
               ),
-            GestureDetector(
-              onTap: () => _showLanguageSelector(false),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                decoration: BoxDecoration(
-                  color: _primaryColor.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: _primaryColor.withOpacity(0.2)),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.chat_bubble_outline_rounded, color: _primaryColor, size: 16),
-                    const SizedBox(width: 6),
-                    Text(
-                      _currentChatbotLanguage,
-                      style: TextStyle(color: _primaryColor, fontSize: 13, fontWeight: FontWeight.w700),
+            Row(
+              children: [
+                // Learning language selector
+                GestureDetector(
+                  onTap: () => _showLanguageSelector(true),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: _primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _primaryColor.withOpacity(0.2)),
                     ),
-                  ],
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.school_rounded, color: _primaryColor, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          _learningLanguage.name,
+                          style: TextStyle(color: _primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                // App language selector
+                GestureDetector(
+                  onTap: () => _showLanguageSelector(false),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: _primaryColor.withOpacity(0.1),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(color: _primaryColor.withOpacity(0.2)),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.chat_bubble_outline_rounded, color: _primaryColor, size: 16),
+                        const SizedBox(width: 6),
+                        Text(
+                          _appLanguage.name,
+                          style: TextStyle(color: _primaryColor, fontSize: 12, fontWeight: FontWeight.w700),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
@@ -604,28 +688,14 @@ Keep your overall response conversational, funny, and engaging.
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Learning ${_selectedLanguage.name}',
+                          'Learning ${_learningLanguage.name}',
                           style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
                         ),
                         Text(
-                          'Tutor speaks $_currentChatbotLanguage',
+                          'Tutor speaks ${_appLanguage.name}',
                           style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 13),
                         ),
                       ],
-                    ),
-                  ),
-                  GestureDetector(
-                    onTap: () => _showLanguageSelector(true),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'Change',
-                        style: TextStyle(color: _primaryColor, fontSize: 13, fontWeight: FontWeight.bold),
-                      ),
                     ),
                   ),
                 ],
@@ -656,7 +726,7 @@ Keep your overall response conversational, funny, and engaging.
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Ask your tutor anything in $_currentChatbotLanguage',
+                        'Ask your tutor anything in ${_appLanguage.name}',
                         style: TextStyle(fontSize: 15, color: _textMutedColor),
                       ),
                     ],
@@ -731,7 +801,7 @@ Keep your overall response conversational, funny, and engaging.
                                 ),
                               ),
                             ),
-                            if (isUser) const SizedBox(width: 40), // Spacing for user bubbles
+                            if (isUser) const SizedBox(width: 40),
                           ],
                         ),
                       ),
@@ -799,7 +869,7 @@ Keep your overall response conversational, funny, and engaging.
                         maxLines: null,
                         textInputAction: TextInputAction.send,
                         decoration: InputDecoration(
-                          hintText: "Type a message...",
+                          hintText: "Ask your tutor something in ${_appLanguage.name}...",
                           hintStyle: TextStyle(color: _textMutedColor),
                           border: InputBorder.none,
                           contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),

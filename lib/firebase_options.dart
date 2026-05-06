@@ -3,7 +3,6 @@
 import 'package:firebase_core/firebase_core.dart' show FirebaseOptions;
 import 'package:flutter/foundation.dart'
     show defaultTargetPlatform, kIsWeb, TargetPlatform;
-import 'env_config.dart';
 
 /// Default [FirebaseOptions] for use with your Firebase apps.
 ///
@@ -26,22 +25,22 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for ios - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
+              'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
+              'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.windows:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for windows - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
+              'you can reconfigure this by running the FlutterFire CLI again.',
         );
       case TargetPlatform.linux:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for linux - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
+              'you can reconfigure this by running the FlutterFire CLI again.',
         );
       default:
         throw UnsupportedError(
@@ -51,20 +50,19 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: EnvConfig.firebaseWebApiKey,
-    appId: EnvConfig.firebaseWebAppId,
-    messagingSenderId: EnvConfig.firebaseWebMessagingSenderId,
-    projectId: EnvConfig.firebaseWebProjectId,
-    authDomain: EnvConfig.firebaseWebAuthDomain,
-    storageBucket: EnvConfig.firebaseWebStorageBucket,
+    apiKey: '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',
+    appId: '1:646892418343:web:241db4f0a563c90c7ba502',
+    messagingSenderId: '646892418343',
+    projectId: 'myboli-6230f',
+    authDomain: 'myboli-6230f.firebaseapp.com',
+    storageBucket: 'myboli-6230f.firebasestorage.app',
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: EnvConfig.firebaseAndroidApiKey,
-    appId: EnvConfig.firebaseAndroidAppId,
-    messagingSenderId: EnvConfig.firebaseAndroidMessagingSenderId,
-    projectId: EnvConfig.firebaseAndroidProjectId,
-    storageBucket: EnvConfig.firebaseAndroidStorageBucket,
+    apiKey: 'AIzaSyAFv6M738vRagh1jcu39_1AG31pJNbgfqA',
+    appId: '1:646892418343:android:ea3c8c3f9e0c27807ba502',
+    messagingSenderId: '646892418343',
+    projectId: 'myboli-6230f',
+    storageBucket: 'myboli-6230f.firebasestorage.app',
   );
 }
-
